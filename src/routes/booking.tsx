@@ -259,9 +259,9 @@ function Confetti() {
 
 function Confirmation(props: { ticket: Ticket; date: Date; time: string; total: number; minutes: number; name: string; services: string[]; onReset: () => void }) {
   const { ticket, date, time, total, minutes, name, services, onReset } = props;
-  const dateStr = `${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`;
+  const dateStr = `${date.getDate()} ${(MONTHS[date.getMonth()] ?? "").slice(0, 3)} ${date.getFullYear()}`;
 
-  const start = new Date(date); const [h, m] = time.split(":").map(Number); start.setHours(h, m);
+  const start = new Date(date); const [h = 0, m = 0] = time.split(":").map(Number); start.setHours(h, m);
   const end = new Date(start.getTime() + minutes * 60000);
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 
