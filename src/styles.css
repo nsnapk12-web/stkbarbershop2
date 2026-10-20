@@ -2,7 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
@@ -35,6 +35,9 @@
   --color-ring-offset-background: var(--background);
   --color-cobalt: var(--cobalt);
   --color-cobalt-foreground: var(--cobalt-foreground);
+  --color-xmas-red: var(--xmas-red);
+  --color-xmas-green: var(--xmas-green);
+  --color-snow: var(--snow);
 }
 
 :root {
@@ -60,6 +63,40 @@
   --border: oklch(0.91 0.005 260);
   --input: oklch(0.85 0.008 260);
   --ring: oklch(0.56 0.24 260);
+  --xmas-red: oklch(0.55 0.21 25);
+  --xmas-green: oklch(0.48 0.12 155);
+  --snow: oklch(0.8 0.03 250);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.15 0.015 260);
+    --foreground: oklch(0.96 0.005 250);
+    --card: oklch(0.2 0.018 260);
+    --card-foreground: oklch(0.96 0.005 250);
+    --popover: oklch(0.2 0.018 260);
+    --popover-foreground: oklch(0.96 0.005 250);
+    --primary: oklch(0.96 0.005 250);
+    --primary-foreground: oklch(0.15 0.015 260);
+    --secondary: oklch(0.24 0.018 260);
+    --secondary-foreground: oklch(0.96 0.005 250);
+    --muted: oklch(0.24 0.018 260);
+    --muted-foreground: oklch(0.7 0.015 260);
+    --accent: oklch(0.28 0.06 260);
+    --accent-foreground: oklch(0.8 0.12 260);
+    --cobalt: oklch(0.62 0.22 260);
+    --border: oklch(0.3 0.02 260);
+    --input: oklch(0.35 0.02 260);
+    --xmas-red: oklch(0.65 0.2 25);
+    --xmas-green: oklch(0.68 0.14 155);
+    --snow: oklch(0.97 0.01 250);
+  }
+}
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -10vh, 0); }
+  100% { transform: translate3d(var(--drift, 20px), 110vh, 0); }
 }
 
 @layer base {
