@@ -28,8 +28,18 @@ export function Snowfall() {
 
 export function ChristmasBanner() {
   return (
-    <div className="relative z-50 bg-xmas-red px-4 py-2 text-center text-xs font-semibold tracking-wide text-cobalt-foreground">
-      🎄 Crăciun fericit de la stk. — fă-te frumos pentru sărbători! ❄️
+    <div className="relative z-50 overflow-hidden bg-xmas-red px-4 py-2 text-center text-xs font-semibold tracking-wide text-cobalt-foreground">
+      <span
+        aria-hidden
+        className="xmas-sheen-bg pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-xmas-sheen motion-reduce:hidden"
+      />
+      <span className="relative inline-flex items-center gap-1.5">
+        <span className="inline-block animate-xmas-wiggle motion-reduce:animate-none">🎄</span>
+        <span>Crăciun fericit de la stk. — fă-te frumos pentru sărbători!</span>
+        <span className="inline-block animate-xmas-wiggle [animation-delay:1.4s] motion-reduce:animate-none">
+          ❄️
+        </span>
+      </span>
     </div>
   );
 }
