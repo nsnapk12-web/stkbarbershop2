@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Instagram, Facebook, MessageCircle, Music2, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import logo from "@/assets/stk-logo.png.asset.json";
 import { SiteNav } from "@/components/site/SiteNav";
-import { CONTACT } from "@/lib/shop";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,12 +17,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const socials = [
-    { href: CONTACT.instagram, Icon: Instagram, label: "Instagram" },
-    { href: CONTACT.facebook, Icon: Facebook, label: "Facebook" },
-    { href: CONTACT.tiktok, Icon: Music2, label: "TikTok" },
-    { href: CONTACT.whatsapp, Icon: MessageCircle, label: "WhatsApp" },
-  ];
   return (
     <div className="min-h-screen">
       <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -72,15 +65,6 @@ function Home() {
             <br />
             <span className="text-cobalt">cuts.</span>
           </motion.h1>
-        </div>
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 pb-6 md:px-10 md:pb-10">
-          <div className="flex">
-            {socials.map(({ href, Icon, label }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="flex h-12 w-12 items-center justify-center text-muted-foreground transition-colors hover:text-foreground">
-                <Icon className="h-5 w-5" />
-              </a>
-            ))}
-          </div>
         </div>
       </section>
 
