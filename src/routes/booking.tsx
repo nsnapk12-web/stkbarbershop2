@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, CalendarPlus, Download, ArrowLeft } from "lucide-react";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -228,7 +228,7 @@ function Barcode({ code }: { code: string }) {
   const bars = code.split("").flatMap((c, i) => [1 + (Number(c) % 3), 1 + ((Number(c) + i) % 2)]);
   return (
     <svg viewBox={`0 0 ${bars.reduce((a, b) => a + b + 1, 0)} 40`} className="h-14 w-full" preserveAspectRatio="none" aria-hidden>
-      {bars.reduce<{ x: number; el: JSX.Element[] }>((acc, w, i) => {
+      {bars.reduce<{ x: number; el: React.ReactElement[] }>((acc, w, i) => {
         if (i % 2 === 0) acc.el.push(<rect key={i} x={acc.x} y={0} width={w} height={40} className="fill-foreground" />);
         acc.x += w + 1;
         return acc;
