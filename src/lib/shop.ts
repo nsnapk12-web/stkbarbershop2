@@ -1,23 +1,28 @@
 export type Service = { id: string; name: string; minutes: number; price: number; desc: string };
 
 export const SERVICES: Service[] = [
-  { id: "skinfade", name: "Tuns Skinfade", minutes: 45, price: 90, desc: "Degradé la zero, finisat cu briciul." },
-  { id: "clasic", name: "Tuns Clasic", minutes: 40, price: 70, desc: "Foarfecă și mașină, styling inclus." },
-  { id: "barba", name: "Contur Barbă", minutes: 30, price: 50, desc: "Contur precis, prosop cald, ulei." },
-  { id: "vip", name: "Tuns + Barbă VIP", minutes: 60, price: 130, desc: "Pachetul complet, cu spălat și masaj." },
-  { id: "copii", name: "Tuns Copii (sub 12)", minutes: 30, price: 50, desc: "Răbdare și o tunsoare reușită." },
-  { id: "ras", name: "Ras Tradițional", minutes: 30, price: 60, desc: "Brici, spumă caldă, aftershave." },
+  { id: "skinfade", name: "Skin Fade", minutes: 45, price: 50, desc: "Tuns & styling — degradé până la piele." },
+  { id: "clasic", name: "Tuns Clasic", minutes: 40, price: 40, desc: "Tuns & styling — foarfecă și mașină." },
+  { id: "copii", name: "Tuns Copii", minutes: 30, price: 50, desc: "Tuns & styling pentru cei mici." },
+  { id: "zero", name: "Tuns Zero", minutes: 20, price: 35, desc: "Tuns & styling — totul la zero." },
+  { id: "tunsbarba", name: "Tuns Barbă", minutes: 20, price: 30, desc: "Barbă — tuns și aranjat." },
+  { id: "conturbarba", name: "Contur Barbă", minutes: 15, price: 15, desc: "Barbă — contur precis." },
+  { id: "masca", name: "Mască Neagră", minutes: 15, price: 10, desc: "Extra grooming." },
+  { id: "vopsit", name: "Vopsit Barbă", minutes: 15, price: 10, desc: "Extra grooming." },
+  { id: "pensat", name: "Pensat cu Lamă", minutes: 10, price: 10, desc: "Extra grooming." },
+  { id: "streetlegend", name: "Street Legend", minutes: 60, price: 60, desc: "Pachet: Tuns + Barbă." },
+  { id: "theboss", name: "The Boss", minutes: 90, price: 80, desc: "Pachet: Tuns + Barbă + Mască + Vopsit + Pensat." },
 ];
 
 export const SLOTS = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 
 export const CONTACT = {
   address: "Str. Exemplu 12, București",
-  phone: "+40 700 000 000",
+  phone: "0770 481 246",
   instagram: "https://instagram.com/stkbarbershop",
   facebook: "https://facebook.com/stkbarbershop",
   tiktok: "https://tiktok.com/@stkbarbershop",
-  whatsapp: "https://wa.me/40700000000",
+  whatsapp: "https://wa.me/40770481246",
   hours: [
     ["Luni – Vineri", "10:00 – 20:00"],
     ["Sâmbătă", "10:00 – 16:00"],
