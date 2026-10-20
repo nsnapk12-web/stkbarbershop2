@@ -1,9 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Instagram, Facebook, MessageCircle, Music2, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import logo from "@/assets/stk-logo.png.asset.json";
 import { SiteNav } from "@/components/site/SiteNav";
-import { CONTACT } from "@/lib/shop";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,12 +17,6 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const socials = [
-    { href: CONTACT.instagram, Icon: Instagram, label: "Instagram" },
-    { href: CONTACT.facebook, Icon: Facebook, label: "Facebook" },
-    { href: CONTACT.tiktok, Icon: Music2, label: "TikTok" },
-    { href: CONTACT.whatsapp, Icon: MessageCircle, label: "WhatsApp" },
-  ];
   return (
     <div className="min-h-screen">
       <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
