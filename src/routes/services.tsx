@@ -30,7 +30,7 @@ function Services() {
                 <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
                 <p className="mt-2 font-mono text-xs text-muted-foreground">{s.minutes} min</p>
               </div>
-              <span className="whitespace-nowrap font-display text-2xl font-black">{s.price} RON</span>
+              <span className="whitespace-nowrap font-display text-2xl font-black">{s.price} lei</span>
             </li>
           ))}
         </ul>

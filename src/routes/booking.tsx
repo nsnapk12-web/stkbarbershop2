@@ -91,7 +91,7 @@ function Booking() {
                             <span className="block font-bold">{s.name}</span>
                             <span className="font-mono text-xs text-muted-foreground">{s.minutes} min</span>
                           </span>
-                          <span className="font-display font-black">{s.price} RON</span>
+                          <span className="font-display font-black">{s.price} lei</span>
                         </button>
                       </li>
                     );
@@ -161,7 +161,7 @@ function Booking() {
             </button>
           )}
           <div className="flex-1">
-            <p className="font-display text-xl font-black">{total} RON</p>
+            <p className="font-display text-xl font-black">{total} lei</p>
             <p className="text-xs text-muted-foreground">
               {chosen.length ? `${chosen.length} serviciu${chosen.length > 1 ? "i" : ""} • ${minutes} min` : "Niciun serviciu ales"}
             </p>
@@ -270,7 +270,7 @@ function Confirmation(props: { ticket: Ticket; date: Date; time: string; total: 
     download(new Blob([ics], { type: "text/calendar" }), `${ticket.id}.ics`);
   };
   const saveTicket = () => {
-    const txt = `STKBARBERSHOP\nRezervare ${ticket.id}\n${name}\n${dateStr} • ${time}\n${services.join("\n")}\nTotal: ${total} RON\nCod: ${ticket.barcode}`;
+    const txt = `STKBARBERSHOP\nRezervare ${ticket.id}\n${name}\n${dateStr} • ${time}\n${services.join("\n")}\nTotal: ${total} lei\nCod: ${ticket.barcode}`;
     download(new Blob([txt], { type: "text/plain" }), `tichet-${ticket.id}.txt`);
   };
 
@@ -296,7 +296,7 @@ function Confirmation(props: { ticket: Ticket; date: Date; time: string; total: 
             <div className="my-6 border-t border-dashed" />
             <div className="grid grid-cols-2 gap-y-5 text-sm">
               <Field label="ID Rezervare" value={ticket.id} mono />
-              <Field label="Total" value={`${total} RON`} right big />
+              <Field label="Total" value={`${total} lei`} right big />
               <Field label="Data" value={dateStr} />
               <Field label="Ora" value={time} right />
             </div>
