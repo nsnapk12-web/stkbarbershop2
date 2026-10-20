@@ -89,6 +89,7 @@ function Booking() {
                           </span>
                           <span className="flex-1">
                             <span className="block font-bold">{s.name}</span>
+                            {s.contents && <span className="block text-xs text-muted-foreground">{s.contents}</span>}
                             <span className="font-mono text-xs text-muted-foreground">{s.minutes} min</span>
                           </span>
                           <span className="font-display font-black">{s.price} lei</span>

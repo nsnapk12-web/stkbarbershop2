@@ -27,7 +27,7 @@ function Services() {
             <li key={s.id} className="flex items-start justify-between gap-6 border-b py-6">
               <div>
                 <h2 className="text-xl font-bold">{s.name}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
+                {(s.contents ?? s.desc) && <p className="mt-1 text-sm text-muted-foreground">{s.contents ?? s.desc}</p>}
                 <p className="mt-2 font-mono text-xs text-muted-foreground">{s.minutes} min</p>
               </div>
               <span className="whitespace-nowrap font-display text-2xl font-black">{s.price} lei</span>
