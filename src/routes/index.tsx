@@ -81,7 +81,6 @@ function Home() {
               </a>
             ))}
           </div>
-          <span className="text-sm font-medium">București, România</span>
         </div>
       </section>
 
