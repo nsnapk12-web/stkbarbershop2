@@ -38,6 +38,8 @@
   --color-xmas-red: var(--xmas-red);
   --color-xmas-green: var(--xmas-green);
   --color-snow: var(--snow);
+  --animate-xmas-sheen: xmas-sheen 5.5s ease-in-out infinite;
+  --animate-xmas-wiggle: xmas-wiggle 2.8s ease-in-out infinite;
 }
 
 :root {
@@ -99,6 +101,20 @@
   100% { transform: translate3d(var(--drift, 20px), 110vh, 0); }
 }
 
+@keyframes xmas-sheen {
+  0%, 8% { transform: translateX(-150%) skewX(-14deg); opacity: 0; }
+  24% { opacity: 1; }
+  52%, 100% { transform: translateX(400%) skewX(-14deg); opacity: 0; }
+}
+
+@keyframes xmas-wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  18% { transform: rotate(-14deg) scale(1.16); }
+  36% { transform: rotate(10deg) scale(1.1); }
+  54% { transform: rotate(-6deg) scale(1.05); }
+  72% { transform: rotate(4deg) scale(1.02); }
+}
+
 @layer base {
   * { border-color: var(--color-border); }
   html { -webkit-tap-highlight-color: transparent; }
@@ -116,4 +132,8 @@
     radial-gradient(circle 12px at 100% var(--notch, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle 12px at 0 var(--notch, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
     radial-gradient(circle 12px at 100% var(--notch, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+@utility xmas-sheen-bg {
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
 }
