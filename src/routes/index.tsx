@@ -7,6 +7,8 @@ import { SiteNav } from "@/components/site/SiteNav";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Stkbarbershop — Barbershop premium în București" },
       { name: "description", content: "Tunsori clasice și moderne, contur de barbă impecabil. Programează-te online la Stkbarbershop." },
       { property: "og:title", content: "Stkbarbershop — Barbershop premium" },
@@ -19,8 +21,8 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <div className="min-h-screen">
-      <section className="relative flex min-h-[100svh] flex-col overflow-hidden">
-        <SiteNav />
+      <SiteNav />
+      <section className="relative flex min-h-[calc(100svh-8rem)] flex-col overflow-clip">
         <div className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-8 px-5 pb-8 md:grid-cols-[1fr_1.3fr_1fr] md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -31,7 +33,7 @@ function Home() {
             <p className="text-sm leading-relaxed text-muted-foreground">
               Experiență premium de îngrijire masculină. Tunsori clasice și moderne, contur de barbă impecabil și atenție obsesivă la detalii.
             </p>
-            <Link to="/services" className="mt-5 inline-flex h-12 items-center gap-2 text-sm font-bold underline underline-offset-4">
+            <Link to="/services" className="press mt-5 inline-flex h-12 items-center gap-2 text-sm font-bold underline underline-offset-4">
               Vezi Serviciile <ArrowRight className="h-4 w-4" />
             </Link>
           </motion.div>
@@ -57,7 +59,7 @@ function Home() {
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.6, duration: 0.7 }}
-            className="order-3 text-center font-display text-6xl font-black leading-[0.85] tracking-tighter md:text-right md:text-8xl"
+            className="order-3 text-center font-display text-6xl font-extrabold leading-[0.88]  md:text-right md:text-8xl"
           >
             stk.
             <br />
@@ -69,11 +71,11 @@ function Home() {
       </section>
 
       <section className="border-t px-5 py-20 text-center md:py-28">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">Locul tău e la un click distanță</p>
-        <h2 className="mx-auto mt-4 max-w-2xl text-4xl font-black tracking-tight md:text-6xl">Pregătit pentru o tunsoare impecabilă?</h2>
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Locul tău e la un click distanță</p>
+        <h2 className="mx-auto mt-4 max-w-2xl text-4xl font-bold  md:text-6xl">Pregătit pentru o tunsoare impecabilă?</h2>
         <Link
           to="/booking"
-          className="mt-10 inline-flex h-16 w-full items-center justify-center gap-3 rounded-full bg-cobalt px-10 text-lg font-bold text-cobalt-foreground transition-transform hover:scale-[1.02] active:scale-[0.98] md:w-auto"
+          className="press mt-10 inline-flex h-16 w-full items-center justify-center gap-3 rounded-full bg-cobalt px-10 text-lg font-bold text-cobalt-foreground  md:w-auto"
         >
           PROGRAMEAZĂ-TE ACUM <ArrowRight className="h-5 w-5" />
         </Link>
