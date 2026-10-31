@@ -38,6 +38,8 @@
   --color-xmas-red: var(--xmas-red);
   --color-xmas-green: var(--xmas-green);
   --color-snow: var(--snow);
+  --color-scrim: var(--scrim);
+  --shadow-menu: 0 12px 32px color-mix(in oklab, var(--foreground) 14%, transparent);
   --animate-xmas-sheen: xmas-sheen 5.5s ease-in-out infinite;
   --animate-xmas-wiggle: xmas-wiggle 2.8s ease-in-out infinite;
 }
@@ -55,7 +57,7 @@
   --secondary: oklch(0.96 0.004 250);
   --secondary-foreground: oklch(0.16 0.01 260);
   --muted: oklch(0.965 0.004 250);
-  --muted-foreground: oklch(0.5 0.015 260);
+  --muted-foreground: oklch(0.46 0.015 260);
   --accent: oklch(0.95 0.03 258);
   --accent-foreground: oklch(0.45 0.22 260);
   --cobalt: oklch(0.56 0.24 260);
@@ -68,6 +70,7 @@
   --xmas-red: oklch(0.55 0.21 25);
   --xmas-green: oklch(0.48 0.12 155);
   --snow: oklch(0.8 0.03 250);
+  --scrim: oklch(0 0 0 / 0.2);
   color-scheme: light dark;
 }
 
@@ -93,6 +96,7 @@
     --xmas-red: oklch(0.65 0.2 25);
     --xmas-green: oklch(0.68 0.14 155);
     --snow: oklch(0.97 0.01 250);
+    --scrim: oklch(0 0 0 / 0.4);
   }
 }
 
@@ -122,7 +126,9 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
+    font-optical-sizing: auto;
+    letter-spacing: 0;
   }
   h1, h2, h3 { font-family: var(--font-display); }
 }
@@ -136,4 +142,43 @@
 
 @utility xmas-sheen-bg {
   background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+}
+
+@utility press {
+  transition-property: transform, opacity;
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+  touch-action: manipulation;
+  &:active:not(:disabled) { transform: scale(0.97); }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) { transform: none; opacity: 0.7; }
+  }
+}
+@utility press-row {
+  transition-property: transform, opacity;
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+  touch-action: manipulation;
+  &:active:not(:disabled) { transform: scale(0.985); }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) { transform: none; opacity: 0.7; }
+  }
+}
+@utility glass {
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  @media (prefers-contrast: more) { background: var(--background); }
+}
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: inherit;
+  }
 }
