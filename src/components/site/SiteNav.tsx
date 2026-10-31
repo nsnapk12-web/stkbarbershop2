@@ -37,7 +37,8 @@ export function SiteNav() {
   }, [open, close]);
 
   return (
-    <header className="glass sticky top-0 z-30 w-full">
+    <header className="sticky top-0 z-30 w-full">
+      <div aria-hidden className="glass pointer-events-none absolute inset-0" />
       <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border transition-opacity duration-150", scrolled ? "opacity-100" : "opacity-0")} />
       <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 md:px-10 md:py-6">
         <Button asChild variant="bare" className="h-12 p-0 font-display text-base font-extrabold sm:text-lg">

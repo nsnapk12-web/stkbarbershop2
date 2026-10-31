@@ -27,12 +27,7 @@ function NotFoundComponent() {
           Linkul e greșit sau pagina s-a mutat.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="press inline-flex items-center justify-center rounded-full bg-cobalt px-4 py-2 text-sm font-medium text-cobalt-foreground transition-colors hover:bg-cobalt/90"
-          >
-            Înapoi acasă
-          </Link>
+          <Button asChild variant="cobalt" className="h-12 px-6"><Link to="/">Înapoi acasă</Link></Button>
         </div>
       </div>
     </div></div>
@@ -65,12 +60,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           >
             Încearcă din nou
           </Button>
-          <a
-            href="/"
-            className="press inline-flex items-center justify-center press rounded-full border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Înapoi acasă
-          </a>
+          <Button asChild variant="outline" className="h-12 rounded-full px-6"><a href="/">Acasă</a></Button>
         </div>
       </div>
     </div></div>
