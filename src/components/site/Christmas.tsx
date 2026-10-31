@@ -1,3 +1,8 @@
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { isHolidaySeason } from "@/lib/holiday";
+
 const FLAKES = Array.from({ length: 28 }, (_, i) => ({
   left: (i * 37) % 100,
   size: 4 + ((i * 7) % 6),
@@ -12,7 +17,7 @@ export function Snowfall() {
       {FLAKES.map((f, i) => (
         <span
           key={i}
-          className="absolute top-0 rounded-full bg-snow opacity-70"
+          className={`absolute top-0 rounded-full bg-snow opacity-70 ${i >= 20 ? "hidden md:block" : ""}`}
           style={{
             left: `${f.left}%`,
             width: f.size,
@@ -26,13 +31,14 @@ export function Snowfall() {
   );
 }
 
-export function ChristmasBanner() {
+export function ChristmasBanner({ onClose }: { onClose: () => void }) {
   return (
-    <div className="relative z-50 overflow-hidden bg-xmas-red px-4 py-2 text-center text-xs font-semibold tracking-wide text-cobalt-foreground">
+    <div className="relative z-50 overflow-hidden bg-xmas-red px-14 py-3 text-center text-xs font-semibold tracking-wide text-cobalt-foreground">
       <span
         aria-hidden
         className="xmas-sheen-bg pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-xmas-sheen motion-reduce:hidden"
       />
+      <Button variant="bare" size="icon" aria-label="Închide" onClick={onClose} className="absolute right-0 top-1/2 z-10 h-11 w-11 -translate-y-1/2 rounded-none"><X /></Button>
       <span className="relative inline-flex items-center gap-1.5">
         <span className="inline-block animate-xmas-wiggle motion-reduce:animate-none">🎄</span>
         <span>Crăciun fericit de la stk. — fă-te frumos pentru sărbători!</span>
@@ -42,4 +48,22 @@ export function ChristmasBanner() {
       </span>
     </div>
   );
+}
+
+export function SeasonalDecoration() {
+  const [season, setSeason] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    const refresh = () => setSeason(isHolidaySeason(new Date()));
+    refresh();
+    try { setDismissed(sessionStorage.getItem("stk-holiday-dismissed") === "1"); } catch { /* Optional storage. */ }
+    const interval = window.setInterval(refresh, 60000);
+    return () => window.clearInterval(interval);
+  }, []);
+  if (!season) return null;
+  const dismiss = () => {
+    setDismissed(true);
+    try { sessionStorage.setItem("stk-holiday-dismissed", "1"); } catch { /* Closing still works. */ }
+  };
+  return <>{!dismissed && <ChristmasBanner onClose={dismiss} />}<Snowfall /></>;
 }
