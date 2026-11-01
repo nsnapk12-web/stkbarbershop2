@@ -14,6 +14,8 @@ import { SeasonalDecoration } from "../components/site/Christmas";
 import { MotionConfig } from "framer-motion";
 import { SiteNav } from "@/components/site/SiteNav";
 import { Button } from "@/components/ui/button";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -119,6 +121,8 @@ function RootComponent() {
       <MotionConfig reducedMotion="user">
         <SeasonalDecoration />
         <Outlet />
+        <SiteFooter />
+        <Toaster />
       </MotionConfig>
     </QueryClientProvider>
   );

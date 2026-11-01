@@ -12,3 +12,6 @@
 - Keep shared navigation and seasonal decoration in site components; use the local-date holiday helper only after mount to avoid hydration mismatches.
 - Use the shared Button variants for interactive controls and global semantic press/glass tokens so feedback and accessibility remain consistent.
 - Wrap the app in MotionConfig with user reduced-motion preference, and explicitly suppress decorative motion and rotation when reduced motion is requested.
+- Keep service categories, package inclusions and structured hours in the shop model; derive displays from it to avoid divergent facts.
+- Use pure Bucharest-time availability and validation helpers with boundary tests; booking remains an unsaved preview until persistent reservations are added.
+- Reuse shared after-mount opening status and a root footer; date-sensitive UI must not derive its first render from device time.
