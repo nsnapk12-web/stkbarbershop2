@@ -1,67 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Instagram, Facebook, MessageCircle, Music2, MapPin, Phone } from "lucide-react";
+import { Instagram, Facebook, Music2, MapPin, Phone, ExternalLink } from "lucide-react";
 import { SiteNav } from "@/components/site/SiteNav";
+import { OpeningStatus, ContactActions, useShopNow } from "@/components/site/OpeningStatus";
+import { Button } from "@/components/ui/button";
+import { dateKey, dayOfWeek } from "@/lib/availability";
 import { CONTACT } from "@/lib/shop";
-
-export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { title: "Contact & Locație — Stkbarbershop" },
-      { name: "description", content: "Adresă, program și contact Stkbarbershop, București." },
-      { property: "og:title", content: "Contact & Locație — Stkbarbershop" },
-      { property: "og:description", content: "Adresă, program și contact Stkbarbershop." },
-    ],
-  }),
-  component: Contact,
-});
-
+export const Route = createFileRoute("/contact")({ head: () => ({ meta: [{ title: "Contact & Program — Stkbarbershop" }, { name: "description", content: "Telefon, WhatsApp și programul salonului Stkbarbershop." }, { property: "og:title", content: "Contact & Program — Stkbarbershop" }, { property: "og:description", content: "Sună sau scrie salonului și consultă programul." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }), component: Contact });
 function Contact() {
-  const socials = [
-    { href: CONTACT.instagram, Icon: Instagram, label: "Instagram" },
-    { href: CONTACT.facebook, Icon: Facebook, label: "Facebook" },
-    { href: CONTACT.tiktok, Icon: Music2, label: "TikTok" },
-    { href: CONTACT.whatsapp, Icon: MessageCircle, label: "WhatsApp" },
-  ];
-  return (
-    <div className="min-h-screen">
-      <SiteNav />
-      <main className="mx-auto grid max-w-6xl gap-12 px-5 pb-24 pt-6 md:grid-cols-2 md:px-10">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cobalt">Contact & Locație</p>
-          <h1 className="mt-3 text-5xl font-extrabold  md:text-7xl">Ne vedem în scaun.</h1>
-          <div className="mt-10 space-y-1 border-t">
-            <a href={`https://maps.google.com/?q=${encodeURIComponent(CONTACT.address)}`} target="_blank" rel="noreferrer" className="press-row flex min-h-14 items-center gap-3 border-b">
-              <MapPin className="h-5 w-5 text-cobalt" /> {CONTACT.address}
-            </a>
-            <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="press-row flex min-h-14 items-center gap-3 border-b">
-              <Phone className="h-5 w-5 text-cobalt" /> {CONTACT.phone}
-            </a>
-          </div>
-          <h2 className="mt-10 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Program</h2>
-          <dl className="mt-3 border-t">
-            {CONTACT.hours.map(([d, h]) => (
-              <div key={d} className="flex justify-between border-b py-4 text-sm">
-                <dt>{d}</dt><dd className="font-mono">{h}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8 flex gap-2">
-            {socials.map(({ href, Icon, label }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="press flex h-12 w-12 items-center justify-center rounded-full border transition-colors hover:border-cobalt hover:text-cobalt">
-                <Icon className="h-5 w-5" />
-              </a>
-            ))}
-          </div>
-        </div>
-        <iframe
-          title="Hartă Stkbarbershop"
-          src={`https://www.google.com/maps?q=${encodeURIComponent(CONTACT.address)}&output=embed`}
-          className="min-h-[360px] w-full rounded-2xl border grayscale md:min-h-full"
-          loading="lazy"
-        />
-      </main>
-    </div>
-  );
+  const now = useShopNow(); const today = now ? dayOfWeek(dateKey(now)) : null;
+  const validAddress = !CONTACT.address.includes("["); const maps = `https://maps.google.com/?q=${encodeURIComponent(CONTACT.address)}`;
+  return <div className="min-h-screen"><SiteNav /><main className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-6 md:grid-cols-2 md:px-10"><div><p className="text-xs font-semibold uppercase text-cobalt">Contact & Locație</p><h1 className="mt-3 text-5xl font-extrabold md:text-7xl">Ne vedem în scaun.</h1><OpeningStatus /><ContactActions /><div className="mt-8 border-t"><p className="flex min-h-14 items-center gap-3 border-b"><MapPin className="size-5 shrink-0 text-cobalt" />{CONTACT.address}</p><a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="press-row flex min-h-14 items-center gap-3 border-b"><Phone className="size-5 text-cobalt" />{CONTACT.phone}</a></div><h2 className="mt-8 text-xs font-semibold uppercase text-muted-foreground">Program</h2><dl className="mt-3 border-t">{CONTACT.hours.map(([day, hours], index) => { const active = today === [1,2,3,4,5,6,0][index]; return <div key={day} className={`flex justify-between border-b py-4 text-sm ${active ? "font-semibold" : ""}`}><dt className="flex items-center gap-2">{active && <span className="size-1.5 rounded-full bg-cobalt" />}{day}</dt><dd className="font-mono">{hours}</dd></div>; })}</dl><div className="mt-8 flex gap-2">{[{ href: CONTACT.instagram, Icon: Instagram, label: "Instagram" }, { href: CONTACT.facebook, Icon: Facebook, label: "Facebook" }, { href: CONTACT.tiktok, Icon: Music2, label: "TikTok" }].map(({ href, Icon, label }) => <Button key={label} asChild variant="outline" className="size-12 rounded-full"><a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon /><span className="sr-only">{label}</span></a></Button>)}</div></div>{validAddress && <div><iframe title="Hartă Stkbarbershop" src={`${maps}&output=embed`} loading="lazy" className="min-h-[360px] w-full rounded-lg border grayscale" /><Button asChild variant="outline" className="mt-4 h-12 rounded-full"><a href={maps} target="_blank" rel="noopener noreferrer">Deschide în Maps <ExternalLink /></a></Button></div>}</main></div>;
 }
