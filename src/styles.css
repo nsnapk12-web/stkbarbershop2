@@ -39,6 +39,7 @@
   --color-xmas-green: var(--xmas-green);
   --color-snow: var(--snow);
   --color-scrim: var(--scrim);
+  --color-status-open: var(--status-open);
   --shadow-menu: 0 12px 32px color-mix(in oklab, var(--foreground) 14%, transparent);
   --animate-xmas-sheen: xmas-sheen 5.5s ease-in-out infinite;
   --animate-xmas-wiggle: xmas-wiggle 2.8s ease-in-out infinite;
@@ -71,6 +72,7 @@
   --xmas-green: oklch(0.48 0.12 155);
   --snow: oklch(0.8 0.03 250);
   --scrim: oklch(0 0 0 / 0.2);
+  --status-open: oklch(0.48 0.12 155);
   color-scheme: light dark;
 }
 
@@ -97,6 +99,7 @@
     --xmas-green: oklch(0.68 0.14 155);
     --snow: oklch(0.97 0.01 250);
     --scrim: oklch(0 0 0 / 0.4);
+    --status-open: oklch(0.72 0.14 155);
   }
 }
 
@@ -175,6 +178,7 @@
   }
   @media (prefers-contrast: more) { background: var(--background); }
 }
+@utility safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 @layer base {
   :focus-visible {
     outline: 2px solid var(--ring);
