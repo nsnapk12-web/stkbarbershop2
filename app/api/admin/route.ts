@@ -32,7 +32,12 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (req.headers.get("origin") !== new URL(req.url).origin) return json({ error: "Cerere invalidă." }, 403);
+  const origin = req.headers.get("origin");
+  // Netlify can forward the request with an internal URL.
+  const productionOrigin = "https://euphonious-meerkat-3630a9.netlify.app";
+  if (!origin || (origin !== new URL(req.url).origin && origin !== productionOrigin)) {
+    return json({ error: "Cerere invalidă." }, 403);
+  }
   try {
     const body = await req.json() as Record<string, any>;
     const key = process.env.ADMIN_SESSION_SECRET;
