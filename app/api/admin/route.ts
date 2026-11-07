@@ -87,12 +87,14 @@ export async function POST(req: Request) {
       return sessionResponse(session.access_token, Math.max(1, Math.floor(session.expires_in ?? 3600)));
     }
     if (!await authenticated(req)) return json({ error: "Sesiunea a expirat. Autentifică-te din nou." }, 401);
-    if (typeof body.id !== "string" || !/^STK-[0-9A-F]{8}$/.test(body.id)) return json({ error: "Cod invalid." }, 400);
-    const query = "?id=eq." + body.id;
+    if (typeof body.id !== "string" || !body.id.trim() || body.id.length > 256) return json({ error: "Cod invalid." }, 400);
+    const query = "?" + new URLSearchParams({ id: "eq." + body.id });
     const headers = { Prefer: "return=representation" };
     let result: Response;
     if (body.action === "delete") {
-      result = await bookingDb(query, { method: "DELETE", headers });
+      result = await bookingDb(query, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      if (!result.ok) return json({error: "Ștergerea a eșuat în baza de date. Verifică permisiunea DELETE pentru service_role."}, 503);
+      return json({ok: true});
     } else if (body.action === "update") {
       const { date, start, name, phone, services } = body;
       const chosen = SERVICES.filter(s => Array.isArray(services) && services.includes(s.id));

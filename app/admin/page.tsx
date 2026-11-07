@@ -17,9 +17,16 @@ export default function Admin() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const [filter, setFilter] = useState<"upcoming"|"active"|"finished">("upcoming");
+  const [filter, setFilter] = useState<"upcoming"|"finished">("upcoming");
   const [now, setNow] = useState(Date.now);
   const request = useRef(0);
+  const known = useRef<Set<string> | null>(null);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 6500);
+    return () => clearTimeout(timeout);
+  }, [notice]);
   const signedIn = rows !== null;
   useEffect(() => {
     if (!signedIn || busy) return;
@@ -28,7 +35,7 @@ export default function Admin() {
     window.addEventListener("focus", refresh);
     return () => { clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [signedIn, busy]);
-  const visible = (rows ?? []).filter(row => statusOf(row, now) === filter);
+  const visible = (rows ?? []).filter(row => statusOf(row, now) === filter || (filter === "upcoming" && statusOf(row,now) === "active"));
   if (filter === "finished") visible.reverse();
   async function load() {
     const version = ++request.current;
@@ -36,8 +43,19 @@ export default function Admin() {
       const response = await fetch("/api/admin", { cache: "no-store" });
       if (version !== request.current) return;
       setNow(Date.now());
-      if (response.status === 401) setRows(null);
-      else if (response.ok) setRows(await response.json() as Booking[]);
+      if (response.status === 401) { known.current = null; setRows(null); setNotice(""); }
+      else if (response.ok) {
+        const next = await response.json() as Booking[];
+        if (version !== request.current) return;
+        const previous = known.current;
+        if (previous) {
+          const added = next.filter(row => !previous.has(row.id));
+          if (added.length === 1) setNotice("Programare nouă · " + day(added[0].date) + " · " + time(added[0].start) + " · " + added[0].name);
+          if (added.length > 1) setNotice(added.length + " programări noi");
+        }
+        known.current = new Set(next.map(row => row.id));
+        setRows(next);
+      }
       else setMessage((await response.json() as { error: string }).error);
     } catch {
       setMessage("Conexiunea a eșuat. Încearcă din nou.");
@@ -47,7 +65,7 @@ export default function Admin() {
   }
   useEffect(() => { void load(); }, []);
 
-  async function act(action: string, data = {}) {
+  async function act(action: string, data: Record<string, unknown> = {}) {
     setBusy(true);
     setMessage("");
     try {
@@ -58,6 +76,7 @@ export default function Admin() {
         if (response.status === 401 && action !== "login") await load();
         return;
       }
+      if (action === "delete") { ++request.current; setRows(old => old?.filter(row => row.id !== data.id) ?? null); setNotice("Programarea a fost ștearsă."); }
       setEdit(null);
       setRemove(null);
       await load();
@@ -79,6 +98,7 @@ export default function Admin() {
   return <main className="stk-admin">
     <header><div><p>STK BARBERSHOP</p><h1>Programări</h1></div>
       {rows && <button disabled={busy} onClick={() => act("logout")}>Ieși din cont</button>}</header>
+    {notice && <aside className="agenda-toast" role="status">{notice}</aside>}
     {message && <p role="alert" className="admin-error">{message}</p>}
     {!ready ? <p>Se încarcă…</p> : !rows ? <form className="admin-card" onSubmit={event => {
       event.preventDefault();
@@ -90,12 +110,12 @@ export default function Admin() {
       <button disabled={busy}>Intră</button>
     </form> : <>
       <div className="agenda-filters" aria-label="Filtrează programările">
-        {([["upcoming","Urmează"],["active","În curs"],["finished","Finalizate"]] as const).map(([key,label]) =>
+        {([["upcoming","Urmează"],["finished","Finalizate"]] as const).map(([key,label]) =>
           <button key={key} aria-pressed={filter===key} onClick={()=>{setFilter(key);setEdit(null);setRemove(null)}}>{label}</button>)}
       </div>
       {!visible.length && <p>Nu există programări în această listă.</p>}
       {visible.map((row,index) => <article className="admin-card" key={row.id}>
-        <small>{filter==="upcoming" && index===0 ? "Următoarea programare · " : ""}{day(row.date)}</small>
+        <small>{statusOf(row,now)==="active" ? "În curs · " : filter==="upcoming" && index === visible.findIndex(item => statusOf(item,now)==="upcoming") ? "Următoarea programare · " : ""}{day(row.date)}</small>
         <h2 className="agenda-head"><time>{time(row.start)}</time><span>{row.name}</span></h2>
         <p>Până la {time(row.end)} · <a href={"tel:" + row.phone}>{row.phone}</a></p>
         <p>{row.services.map(id => SERVICES.find(s => s.id === id)?.name ?? id).join(", ")}</p>

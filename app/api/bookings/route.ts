@@ -1,6 +1,6 @@
 import { bookingDb, bookingJson as json, type Booking } from '../../../lib/booking-store';
 import {SERVICES,validServiceSelection} from '../../../lib/shop';
-import { schedule } from "../../../lib/schedule";
+import { hasCut, schedule } from "../../../lib/schedule";
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const date = params.get("date") ?? "";
@@ -32,6 +32,15 @@ export async function POST(req: Request) {
         typeof b.phone !== "string" || !/^(\+40|0040|0)?7\d{8}$/.test(b.phone.replace(/[ .-]/g, "")) ||
         typeof b.date !== "string" || !validServiceSelection(chosen) || !schedule(b.date, chosen, []).slots.includes(b.start)) {
       return json({ error: "Verifică datele și ora aleasă." }, 400);
+    }
+    // Recheck the selected interval even if the calendar was opened earlier.
+    const query = new URLSearchParams({ date: "eq." + b.date, start: "lt." + (b.start + duration),
+      end: "gt." + b.start, select: "start,end,services" });
+    const matches = await bookingDb("?" + query);
+    if (!matches.ok) throw new Error();
+    const occupied = await matches.json() as Pick<Booking,"services">[];
+    if (occupied.some(row => hasCut(SERVICES.filter(s => row.services.includes(s.id))) === hasCut(chosen))) {
+      return json({error: "Ora tocmai a fost rezervată. Alege alta."}, 409);
     }
     const id = "STK-" + crypto.randomUUID().slice(0, 8).toUpperCase();
     const response = await bookingDb("", {

@@ -22,3 +22,6 @@
 .stk-admin .agenda-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem 1rem; margin:.35rem 0; }
 .agenda-head time { font-size:clamp(1.8rem,7vw,2.5rem); font-variant-numeric:tabular-nums; color:#b7ceff; }
 .agenda-head span { font-size:clamp(1.35rem,5vw,1.8rem); overflow-wrap:anywhere; }
+
+.agenda-toast { position:fixed; bottom:max(1rem,env(safe-area-inset-bottom)); right:1rem; max-width:min(22rem,calc(100vw - 2rem)); z-index:20; pointer-events:none; background:#12203b; border:1px solid #6289c9; padding:.8rem 1rem; border-radius:14px; color:#f2f6ff; box-shadow:0 4px 20px #0005; }
+@media(prefers-reduced-motion:no-preference){.agenda-toast { animation:agenda-notify .22s ease-out; } @keyframes agenda-notify { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }}

@@ -16,25 +16,28 @@ export function schedule(date: string, services: Service[], rows: Interval[], no
   const stamp = Date.parse(date + "T00:00:00Z");
   const hours = HOURS[new Date(stamp).getUTCDay()];
   const slots: number[] = [];
+  const occupied: number[] = [];
   const recommended = new Set<number>();
   if (!hours || !services.length || !Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0,10) !== date ||
-      date < today.date || stamp > Date.parse(today.date) + MAX_DAYS_AHEAD * 86400000) return { slots, recommended: [] };
+      date < today.date || stamp > Date.parse(today.date) + MAX_DAYS_AHEAD * 86400000) return { slots, occupied, recommended: [] };
   const duration = services.reduce((sum,s) => sum + s.minutes, 0);
   const hair = hasCut(services);
   const step = hair ? (services.length === 1 && services[0].category === "tunsori" ? 45 : 60) : 15;
-  const blocking = hair ? rows.filter(row => row.services.some(id => cutIds.has(id))) : [];
+  const blocking = rows.filter(row => row.services.some(id => cutIds.has(id)) === hair);
   const earliest = salonTime(now + MIN_LEAD_MINUTES * 60000);
   for (let t = hours[0]*60; t + duration <= hours[1]*60; t += step) {
     if (date < earliest.date || (date === earliest.date && t < earliest.minute)) continue;
-    if (!blocking.some(row => t < row.end && t + duration > row.start)) slots.push(t);
+    if (blocking.some(row => t < row.end && t + duration > row.start)) occupied.push(t);
+    else slots.push(t);
   }
+  if (rows.length === 0 && slots.includes(13 * 60)) recommended.add(13 * 60);
   for (const row of rows) {
     const before = slots.filter(t => t + duration <= row.start).pop();
     const after = slots.find(t => t >= row.end);
     if (before !== undefined && row.start - before - duration < step) recommended.add(before);
     if (after !== undefined && after - row.end < step) recommended.add(after);
   }
-  return { slots, recommended: [...recommended] };
+  return { slots, occupied, recommended: [...recommended] };
 }
 export function statusOf(row: {date:string; start:number; end:number}, now: number) {
   const cutoff = salonTime(now - 12 * 3600000);
