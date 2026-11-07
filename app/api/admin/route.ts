@@ -1,23 +1,44 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { bookingDb, bookingJson as json, type Booking } from "../../../lib/booking-store";
 import { SERVICES, validServiceSelection } from "../../../lib/shop";
 
 const cookie = "stk_admin";
-const ttl = 8 * 3600;
-const sign = (value: string, key: string) => createHmac("sha256", key).update(value).digest("hex");
-function equal(a: string, b: string, key: string) {
-  return timingSafeEqual(Buffer.from(sign(a, key)), Buffer.from(sign(b, key)));
+type AuthUser = { app_metadata?: { stk_admin?: boolean } };
+type AuthSession = { access_token?: string; expires_in?: number };
+
+function authRequest(path: string, options: RequestInit = {}) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !key) throw new Error("Supabase Auth is not configured");
+  return fetch(new URL("/auth/v1/" + path, url), {
+    ...options,
+    cache: "no-store",
+    headers: { apikey: key, "Content-Type": "application/json", ...options.headers },
+  });
 }
-function authenticated(req: Request) {
-  const key = process.env.ADMIN_SESSION_SECRET;
-  const token = req.headers.get("cookie")?.split("; ").find(c => c.startsWith(cookie + "="))?.slice(cookie.length + 1);
-  const [expires, signature] = token?.split(".") ?? [];
-  return !!(key && signature && Number(expires) > Date.now() && equal(signature, sign(expires, key), key));
+
+async function isAdmin(token: string) {
+  const response = await authRequest("user", { headers: { Authorization: "Bearer " + token } });
+  if (!response.ok) return false;
+  const user = await response.json() as AuthUser;
+  return user.app_metadata?.stk_admin === true;
+}
+
+async function authenticated(req: Request) {
+  const token = req.headers.get("cookie")?.split(";").map(part => part.trim())
+    .find(part => part.startsWith(cookie + "="))?.slice(cookie.length + 1);
+  return token ? isAdmin(token) : false;
+}
+
+function sessionResponse(token: string, maxAge: number) {
+  const response = json({ ok: true });
+  response.headers.set("Set-Cookie",
+    `${cookie}=${token}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`);
+  return response;
 }
 
 export async function GET(req: Request) {
-  if (!authenticated(req)) return json({ error: "Autentifică-te." }, 401);
   try {
+    if (!await authenticated(req)) return json({ error: "Autentifică-te." }, 401);
     const bookings: Booking[] = [];
     for (let offset = 0; ; offset += 100) {
       const response = await bookingDb("?order=date.desc,start.desc,id.asc&limit=100&offset=" + offset);
@@ -40,20 +61,28 @@ export async function POST(req: Request) {
   }
   try {
     const body = await req.json() as Record<string, any>;
-    const key = process.env.ADMIN_SESSION_SECRET;
-    const password = process.env.ADMIN_PASSWORD;
-    if (body.action === "login" || body.action === "logout") {
-      if (!key || !password) return json({ error: "Accesul admin nu este configurat." }, 503);
-      const login = body.action === "login";
-      if (login && (typeof body.password !== "string" || !equal(body.password, password, key))) {
-        return json({ error: "Parolă incorectă." }, 401);
+    if (body.action === "logout") return sessionResponse("", 0);
+    if (body.action === "login") {
+      if (typeof body.email !== "string" || typeof body.password !== "string" ||
+          body.email.length > 320 || body.password.length > 1024) {
+        return json({ error: "Completează emailul și parola." }, 400);
       }
-      const expires = String(Date.now() + ttl * 1000);
-      const response = json({ ok: true });
-      response.headers.set("Set-Cookie", `${cookie}=${login ? expires + "." + sign(expires, key) : ""}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${login ? ttl : 0}`);
-      return response;
+      const result = await authRequest("token?grant_type=password", {
+        method: "POST",
+        body: JSON.stringify({ email: body.email.trim(), password: body.password }),
+      });
+      if (!result.ok) {
+        return json({ error: result.status === 429
+          ? "Prea multe încercări. Așteaptă puțin și încearcă din nou."
+          : "Email sau parolă incorectă." }, result.status === 429 ? 429 : 401);
+      }
+      const session = await result.json() as AuthSession;
+      if (!session.access_token || !await isAdmin(session.access_token)) {
+        return json({ error: "Contul nu are acces de administrator." }, 403);
+      }
+      return sessionResponse(session.access_token, Math.max(1, Math.floor(session.expires_in ?? 3600)));
     }
-    if (!authenticated(req)) return json({ error: "Sesiunea a expirat." }, 401);
+    if (!await authenticated(req)) return json({ error: "Sesiunea a expirat. Autentifică-te din nou." }, 401);
     if (typeof body.id !== "string" || !/^STK-[0-9A-F]{8}$/.test(body.id)) return json({ error: "Cod invalid." }, 400);
     const query = "?id=eq." + body.id;
     const headers = { Prefer: "return=representation" };
