@@ -1,0 +1,4 @@
+.time-picker .slots button.recommended { outline: 2px solid #739dff; outline-offset: -2px; animation: recommended-pulse 2.6s ease-in-out infinite !important; }
+.time-picker .recommend-note { color:#b7cdff; font-size:.85rem; margin:.5rem 0 1rem; }
+@keyframes recommended-pulse { 50% { box-shadow:inset 0 0 12px #5589ff70,0 0 7px #5589ff44; } }
+@media (prefers-reduced-motion:reduce) { .time-picker .slots button.recommended { animation:none !important; } }

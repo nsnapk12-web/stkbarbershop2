@@ -1,0 +1,46 @@
+import { HOURS, MAX_DAYS_AHEAD, MIN_LEAD_MINUTES, SERVICES, TIMEZONE, type Service } from "./shop";
+
+const clock = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+export function salonTime(instant = Date.now()) {
+  const local = clock.format(instant);
+  return { date: local.slice(0, 10), minute: Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16)) };
+}
+type Interval = { start: number; end: number; services: string[] };
+export const hasCut = (services: Service[]) => services.some(s => s.category === "tunsori" || s.category === "pachete");
+const cutIds = new Set(SERVICES.filter(s => hasCut([s])).map(s => s.id));
+export function schedule(date: string, services: Service[], rows: Interval[], now = Date.now()) {
+  const today = salonTime(now);
+  const stamp = Date.parse(date + "T00:00:00Z");
+  const hours = HOURS[new Date(stamp).getUTCDay()];
+  const slots: number[] = [];
+  const recommended = new Set<number>();
+  if (!hours || !services.length || !Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0,10) !== date ||
+      date < today.date || stamp > Date.parse(today.date) + MAX_DAYS_AHEAD * 86400000) return { slots, recommended: [] };
+  const duration = services.reduce((sum,s) => sum + s.minutes, 0);
+  const hair = hasCut(services);
+  const step = hair ? (services.length === 1 && services[0].category === "tunsori" ? 45 : 60) : 15;
+  const blocking = hair ? rows.filter(row => row.services.some(id => cutIds.has(id))) : [];
+  const earliest = salonTime(now + MIN_LEAD_MINUTES * 60000);
+  for (let t = hours[0]*60; t + duration <= hours[1]*60; t += step) {
+    if (date < earliest.date || (date === earliest.date && t < earliest.minute)) continue;
+    if (!blocking.some(row => t < row.end && t + duration > row.start)) slots.push(t);
+  }
+  for (const row of rows) {
+    const before = slots.filter(t => t + duration <= row.start).pop();
+    const after = slots.find(t => t >= row.end);
+    if (before !== undefined && row.start - before - duration < step) recommended.add(before);
+    if (after !== undefined && after - row.end < step) recommended.add(after);
+  }
+  return { slots, recommended: [...recommended] };
+}
+export function statusOf(row: {date:string; start:number; end:number}, now: number) {
+  const cutoff = salonTime(now - 12 * 3600000);
+  if (row.date < cutoff.date || row.date === cutoff.date && row.end <= cutoff.minute) return "expired";
+  const current = salonTime(now);
+  if (row.date < current.date || row.date === current.date && row.end <= current.minute) return "finished";
+  if (row.date === current.date && row.start <= current.minute) return "active";
+  return "upcoming";
+}

@@ -10,15 +10,15 @@ export type Service = {
 };
 
 export const SERVICES: Service[] = [
-  { id: "skinfade", category: "tunsori", name: "Skin Fade", minutes: 60, price: 50, desc: "Degradé până la piele" },
-  { id: "clasic", category: "tunsori", name: "Tuns Clasic", minutes: 60, price: 40, desc: "Foarfecă și mașină" },
-  { id: "zero", category: "tunsori", name: "Tuns Zero", minutes: 60, price: 35, desc: "Totul la zero" },
-  { id: "copii", category: "tunsori", name: "Tuns Copii", minutes: 60, price: 50, desc: "Pentru cei mici" },
-  { id: "tunsbarba", category: "barba", name: "Tuns Barbă", minutes: 20, price: 30, desc: "Tuns și aranjat" },
+  { id: "skinfade", category: "tunsori", name: "Skin Fade", minutes: 45, price: 50, desc: "Degradé până la piele" },
+  { id: "clasic", category: "tunsori", name: "Tuns Clasic", minutes: 45, price: 40, desc: "Foarfecă și mașină" },
+  { id: "zero", category: "tunsori", name: "Tuns Zero", minutes: 45, price: 35, desc: "Totul la zero" },
+  { id: "copii", category: "tunsori", name: "Tuns Copii", minutes: 45, price: 50, desc: "Pentru cei mici" },
+  { id: "tunsbarba", category: "barba", name: "Tuns Barbă", minutes: 15, price: 30, desc: "Tuns și aranjat" },
   { id: "conturbarba", category: "barba", name: "Contur Barbă", minutes: 15, price: 15, desc: "Contur barbă" },
   { id: "masca", category: "extra", name: "Mască Neagră", minutes: 15, price: 10, desc: "Mască neagră pentru curățarea pielii" },
   { id: "vopsit", category: "extra", name: "Vopsit Barbă", minutes: 15, price: 10, desc: "Vopsit barbă" },
-  { id: "pensat", category: "extra", name: "Pensat cu Lamă", minutes: 10, price: 10, desc: "Pensat cu lamă" },
+  { id: "pensat", category: "extra", name: "Pensat cu Lamă", minutes: 15, price: 10, desc: "Pensat cu lamă" },
   // TODO: owner must confirm which haircut it includes.
   { id: "streetlegend", category: "pachete", name: "Street Legend", minutes: 80, price: 60, contents: "Tuns + Barbă", includes: ["clasic", "tunsbarba"] },
   { id: "theboss", category: "pachete", name: "The Boss", minutes: 80, price: 80, contents: "Tuns + Barbă + Mască + Vopsit + Pensat", includes: ["clasic", "tunsbarba", "masca", "vopsit", "pensat"] },
@@ -32,7 +32,7 @@ export const TIMEZONE = "Europe/Bucharest";
 export const SLOT_STEP_MINUTES = 60;
 export const MAX_DAYS_AHEAD = 60;
 export const MIN_LEAD_MINUTES = 60;
-export const HOURS: Record<number, readonly [number, number] | null> = { 1: [10,20], 2: [10,20], 3: [10,20], 4: [10,20], 5: [10,20], 6: [10,16], 0: null };
+export const HOURS: Record<number, readonly [number, number] | null> = { 1: [10,20], 2: [10,20], 3: [10,20], 4: [10,20], 5: [10,20], 6: [10,20], 0: null };
 export const WEEKDAYS = ["Duminică", "Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"];
 export const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 

@@ -1,6 +1,8 @@
 import { bookingDb, bookingJson as json, type Booking } from "../../../lib/booking-store";
 import { SERVICES, validServiceSelection } from "../../../lib/shop";
 
+import { salonTime, statusOf } from "../../../lib/schedule";
+
 const cookie = "stk_admin";
 type AuthUser = { app_metadata?: { stk_admin?: boolean } };
 type AuthSession = { access_token?: string; expires_in?: number };
@@ -40,11 +42,13 @@ export async function GET(req: Request) {
   try {
     if (!await authenticated(req)) return json({ error: "Autentifică-te." }, 401);
     const bookings: Booking[] = [];
+    const now = Date.now();
+    const cutoff = salonTime(now - 12 * 3600000).date;
     for (let offset = 0; ; offset += 100) {
-      const response = await bookingDb("?order=date.desc,start.desc,id.asc&limit=100&offset=" + offset);
+      const response = await bookingDb("?date=gte."+cutoff+"&order=date.asc,start.asc,id.asc&limit=100&offset=" + offset);
       if (!response.ok) throw new Error();
       const page: Booking[] = await response.json() as Booking[];
-      bookings.push(...page);
+      bookings.push(...page.filter(row => statusOf(row,now) !== "expired"));
       if (page.length < 100) return json(bookings);
     }
   } catch {
@@ -92,10 +96,17 @@ export async function POST(req: Request) {
     } else if (body.action === "update") {
       const { date, start, name, phone, services } = body;
       const chosen = SERVICES.filter(s => Array.isArray(services) && services.includes(s.id));
-      const end = start + chosen.reduce((n, s) => n + s.minutes, 0);
+      const previous = await bookingDb(query + "&select=start,end,services");
+      if (!previous.ok) throw new Error();
+      const [existing] = await previous.json() as Pick<Booking, "start"|"end"|"services">[];
+      if (!existing) return json({error:"Programarea nu mai există."},404);
+      const keepDuration = existing.services.length === chosen.length &&
+        chosen.every(s => existing.services.includes(s.id));
+      const duration = keepDuration ? existing.end - existing.start : chosen.reduce((sum,s) => sum + s.minutes, 0);
+      const end = start + duration;
       const day = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + "T00:00:00Z") : null;
       if (!day || !Number.isFinite(+day) || day.toISOString().slice(0, 10) !== date || !day.getUTCDay() ||
-          !Number.isInteger(start) || start < 600 || end > (day.getUTCDay() === 6 ? 960 : 1200) ||
+          !Number.isInteger(start) || start < 600 || end > 1200 ||
           typeof name !== "string" || name.trim().length < 2 || name.length > 100 ||
           typeof phone !== "string" || !/^(\+40|0040|0)?7\d{8}$/.test(phone.replace(/[ .-]/g, "")) ||
           !validServiceSelection(chosen)) {
@@ -106,7 +117,7 @@ export async function POST(req: Request) {
     } else {
       return json({ error: "Acțiune invalidă." }, 400);
     }
-    if (result.status === 409) return json({ error: "Intervalul se suprapune cu altă programare." }, 409);
+    if (result.status === 409 || (!result.ok && (await result.clone().json() as {code?:string}).code === "23P01")) return json({ error: "Intervalul se suprapune cu altă programare." }, 409);
     if (!result.ok) throw new Error();
     if (!(await result.json() as Booking[]).length) return json({ error: "Programarea nu mai există." }, 404);
     return json({ ok: true });

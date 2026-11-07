@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Booking } from "../../lib/booking-store";
 import { SERVICES } from "../../lib/shop";
 import "./admin.css";
+import { statusOf } from "../../lib/schedule";
 
 const time = (n: number) => [Math.floor(n / 60), n % 60].map(v => String(v).padStart(2, "0")).join(":");
 const day = (date: string) => new Intl.DateTimeFormat("ro-RO", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date + "T00:00:00Z"));
@@ -16,9 +17,25 @@ export default function Admin() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [filter, setFilter] = useState<"upcoming"|"active"|"finished">("upcoming");
+  const [now, setNow] = useState(Date.now);
+  const request = useRef(0);
+  const signedIn = rows !== null;
+  useEffect(() => {
+    if (!signedIn || busy) return;
+    const refresh = () => { if (!document.hidden) void load(); };
+    const timer = window.setInterval(refresh, 3000);
+    window.addEventListener("focus", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [signedIn, busy]);
+  const visible = (rows ?? []).filter(row => statusOf(row, now) === filter);
+  if (filter === "finished") visible.reverse();
   async function load() {
+    const version = ++request.current;
     try {
       const response = await fetch("/api/admin", { cache: "no-store" });
+      if (version !== request.current) return;
+      setNow(Date.now());
       if (response.status === 401) setRows(null);
       else if (response.ok) setRows(await response.json() as Booking[]);
       else setMessage((await response.json() as { error: string }).error);
@@ -72,11 +89,15 @@ export default function Admin() {
       <label>Parolă admin<input name="password" type="password" autoComplete="current-password" required /></label>
       <button disabled={busy}>Intră</button>
     </form> : <>
-      <p>{rows.length} programări</p>
-      {!rows.length && <p>Nu există programări.</p>}
-      {rows.map(row => <article className="admin-card" key={row.id}>
-        <h2>{day(row.date)} · {time(row.start)}–{time(row.end)}</h2>
-        <p><strong>{row.name}</strong> · <a href={"tel:" + row.phone}>{row.phone}</a></p>
+      <div className="agenda-filters" aria-label="Filtrează programările">
+        {([["upcoming","Urmează"],["active","În curs"],["finished","Finalizate"]] as const).map(([key,label]) =>
+          <button key={key} aria-pressed={filter===key} onClick={()=>{setFilter(key);setEdit(null);setRemove(null)}}>{label}</button>)}
+      </div>
+      {!visible.length && <p>Nu există programări în această listă.</p>}
+      {visible.map((row,index) => <article className="admin-card" key={row.id}>
+        <small>{filter==="upcoming" && index===0 ? "Următoarea programare · " : ""}{day(row.date)}</small>
+        <h2 className="agenda-head"><time>{time(row.start)}</time><span>{row.name}</span></h2>
+        <p>Până la {time(row.end)} · <a href={"tel:" + row.phone}>{row.phone}</a></p>
         <p>{row.services.map(id => SERVICES.find(s => s.id === id)?.name ?? id).join(", ")}</p>
         <small>{row.id}</small>
         {edit?.id === row.id ? <form onSubmit={save}>
