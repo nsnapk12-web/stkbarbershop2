@@ -339,3 +339,22 @@ h1,h2 { text-wrap: balance; }
   .ticket-facts { column-gap: 10px; }
   .ticket-facts dt,.ticket-services>span { font-size: .75rem; letter-spacing: 0; }
 }
+
+/* Keep the close action on screen even when text is enlarged. */
+dialog[open]:has(.booking.is-success) { max-height:100dvh; box-sizing:border-box; padding:8px; }
+.booking.is-success { display:flex; flex-direction:column; box-sizing:border-box; max-height:calc(100dvh - 24px); overflow:hidden; padding:44px 14px max(12px,env(safe-area-inset-bottom)); }
+.ticket-confirmation { display:flex; flex-direction:column; min-height:0; }
+.ticket-confirmation .appointment-ticket { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+.ticket-confirmation .ticket-top { padding:16px 18px 12px; }
+.ticket-confirmation .ticket-check { width:40px; height:40px; margin:0 auto 7px; }
+.ticket-confirmation .ticket-rule { margin:14px 0; }
+.ticket-confirmation .ticket-facts { align-items:start; gap:12px; }
+.ticket-confirmation .ticket-date { grid-row:1; grid-column:1; }
+.ticket-confirmation .ticket-price { grid-row:1; grid-column:2; }
+.ticket-confirmation .ticket-client { padding:9px 12px; margin:12px 0; }
+.ticket-confirmation .ticket-services li { display:inline; }
+.ticket-confirmation .ticket-services li+li::before { content:" · "; }
+.ticket-confirmation .ticket-stub { padding:8px 16px; }
+.ticket-confirmation .ticket-stub svg { height:32px; }
+.ticket-confirmation .ticket-help { flex:none; margin:8px 0 0; }
+.booking.is-success .ticket-done { flex:none; margin-top:8px; }

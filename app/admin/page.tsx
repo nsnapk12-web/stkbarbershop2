@@ -119,7 +119,6 @@ export default function Admin() {
         <h2 className="agenda-head"><time>{time(row.start)}</time><span>{row.name}</span></h2>
         <p>Până la {time(row.end)} · <a href={"tel:" + row.phone}>{row.phone}</a></p>
         <p>{row.services.map(id => SERVICES.find(s => s.id === id)?.name ?? id).join(", ")}</p>
-        <small>{row.id}</small>
         {edit?.id === row.id ? <form onSubmit={save}>
           <label>Nume<input name="name" defaultValue={row.name} required maxLength={100} /></label>
           <label>Telefon<input name="phone" type="tel" defaultValue={row.phone} required /></label>

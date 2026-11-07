@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     if (occupied.some(row => hasCut(SERVICES.filter(s => row.services.includes(s.id))) === hasCut(chosen))) {
       return json({error: "Ora tocmai a fost rezervată. Alege alta."}, 409);
     }
-    const id = "STK-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const id = crypto.randomUUID();
     const response = await bookingDb("", {
       method: "POST",
       body: JSON.stringify({ id, date: b.date, start: b.start, end: b.start + duration,
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     });
     if (response.status === 409 || (!response.ok && (await response.clone().json() as {code?:string}).code === "23P01")) return json({ error: "Ora tocmai a fost rezervată. Alege alta." }, 409);
     if (!response.ok) throw new Error();
-    return json({ id });
+    return json({ ok: true });
   } catch {
     return json({ error: "Programarea nu a fost salvată. Încearcă din nou." }, 503);
   }
