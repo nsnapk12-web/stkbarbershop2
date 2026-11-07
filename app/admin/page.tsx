@@ -65,8 +65,10 @@ export default function Admin() {
     {message && <p role="alert" className="admin-error">{message}</p>}
     {!ready ? <p>Se încarcă…</p> : !rows ? <form className="admin-card" onSubmit={event => {
       event.preventDefault();
-      void act("login", { password: new FormData(event.currentTarget).get("password") });
+      const form = new FormData(event.currentTarget);
+      void act("login", { email: form.get("email"), password: form.get("password") });
     }}>
+      <label>Email admin<input name="email" type="email" autoComplete="username" required /></label>
       <label>Parolă admin<input name="password" type="password" autoComplete="current-password" required /></label>
       <button disabled={busy}>Intră</button>
     </form> : <>
