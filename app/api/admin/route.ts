@@ -5,7 +5,7 @@ import { salonTime, statusOf } from "../../../lib/schedule";
 
 const cookie = "stk_admin";
 type AuthUser = { app_metadata?: { stk_admin?: boolean } };
-type AuthSession = { access_token?: string; expires_in?: number };
+type AuthSession = { access_token?: string; expires_in?: number; user?: AuthUser };
 
 function authRequest(path: string, options: RequestInit = {}) {
   const url = process.env.SUPABASE_URL;
@@ -20,7 +20,8 @@ function authRequest(path: string, options: RequestInit = {}) {
 
 async function isAdmin(token: string) {
   const response = await authRequest("user", { headers: { Authorization: "Bearer " + token } });
-  if (!response.ok) return false;
+  if (response.status === 401 || response.status === 403) return false;
+  if (!response.ok) throw new Error("Supabase Auth unavailable");
   const user = await response.json() as AuthUser;
   return user.app_metadata?.stk_admin === true;
 }
@@ -60,7 +61,9 @@ export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   // Netlify can forward the request with an internal URL.
   const productionOrigin = "https://euphonious-meerkat-3630a9.netlify.app";
-  if (!origin || (origin !== new URL(req.url).origin && origin !== productionOrigin)) {
+  const sameOriginBrowser = req.headers.get("sec-fetch-site") === "same-origin" &&
+    req.headers.get("content-type")?.split(";")[0].trim() === "application/json";
+  if (!origin || (origin !== new URL(req.url).origin && origin !== productionOrigin && !sameOriginBrowser)) {
     return json({ error: "Cerere invalidă." }, 403);
   }
   try {
@@ -71,17 +74,24 @@ export async function POST(req: Request) {
           body.email.length > 320 || body.password.length > 1024) {
         return json({ error: "Completează emailul și parola." }, 400);
       }
+      if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY) {
+        return json({ error: "Conexiunea la Supabase lipsește din configurația serverului." }, 503);
+      }
       const result = await authRequest("token?grant_type=password", {
         method: "POST",
         body: JSON.stringify({ email: body.email.trim(), password: body.password }),
       });
       if (!result.ok) {
-        return json({ error: result.status === 429
-          ? "Prea multe încercări. Așteaptă puțin și încearcă din nou."
-          : "Email sau parolă incorectă." }, result.status === 429 ? 429 : 401);
+        const problem = await result.json().catch(() => ({})) as {error_code?: string; code?: string} | null;
+        const code = problem?.error_code ?? problem?.code;
+        if (result.status === 429) return json({ error: "Prea multe încercări. Încearcă mai târziu." }, 429);
+        if (code === "email_not_confirmed") return json({ error: "Confirmă adresa de email pentru a intra în cont." }, 403);
+        if (code === "invalid_credentials") return json({ error: "Email sau parolă incorectă." }, 401);
+        return json({ error: "Serviciul de autentificare Supabase nu este disponibil. Verifică setările proiectului." }, 503);
       }
       const session = await result.json() as AuthSession;
-      if (!session.access_token || !await isAdmin(session.access_token)) {
+      if (!session.access_token || !session.user) return json({ error: "Supabase nu a returnat o sesiune validă." }, 503);
+      if (session.user.app_metadata?.stk_admin !== true) {
         return json({ error: "Contul nu are acces de administrator." }, 403);
       }
       return sessionResponse(session.access_token, Math.max(1, Math.floor(session.expires_in ?? 3600)));
