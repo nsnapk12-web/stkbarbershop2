@@ -9,7 +9,7 @@
       { radius: [1.5, 2.5], speed: [28, 48], alpha: [0.48, 0.72] },
       { radius: [3, 4], speed: [52, 82], alpha: [0.32, 0.55] }
     ],
-    ground: { step: 4, desktopMax: 70, phoneMax: 45, growth: 1.5 },
+    ground: { step: 4, desktopMax: 150, phoneMax: 90, growth: 5.5 },
     ui: {
       step: 3, minHeight: 5, maxHeight: 14, growth: 2.8,
       maxElements: 40, minWidth: 28, minElementHeight: 16, maxWidth: 900,
@@ -22,7 +22,7 @@
     },
     depositChance: 0.55, maxClumps: 120, maxDust: 80,
     scanInterval: 2500, resizeDelay: 150, maxDpr: 2,
-    storageKey: 'stk-christmas-snow'
+    version: 3
   };
 
   function boot() {
@@ -37,49 +37,23 @@
     const style = document.createElement('style');
     style.textContent = `
       [data-stk-snow-canvas]::backdrop{background:transparent;pointer-events:none}
-      .xmas-toggle[data-stk-snow-toggle]{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:2147483647;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:0;border:1px solid #b9cde24d;border-radius:50%;background:#102033e8;color:#eef6ff;font:22px/1 system-ui;box-shadow:0 3px 16px #0003;cursor:pointer;touch-action:manipulation;transition:background .2s}
-      .xmas-toggle[data-stk-snow-toggle][aria-pressed="false"]{color:#91a1b5;background:#10151ee8}
-      .xmas-toggle[data-stk-snow-toggle]:focus-visible{outline:3px solid #9ecaff;outline-offset:3px}
-      .xmas-toggle[data-stk-snow-toggle]:hover{background:#213d58}
-      .xmas-toggle[data-stk-snow-toggle][hidden]{display:none}
-      @media(prefers-reduced-motion:reduce){.xmas-toggle[data-stk-snow-toggle]{transition:none}}
     `;
     document.head.appendChild(style);
     document.body.appendChild(canvas);
-
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'xmas-toggle';
-    button.dataset.stkSnowToggle = '';
-    button.dataset.xmasNoSnow = '';
-    button.textContent = '❄';
-    document.body.appendChild(button);
 
     const random = (a, b) => a + Math.random() * (b - a);
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const smooth = v => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
     const params = new URLSearchParams(location.search);
-    const forced = params.get('xmas');
     const growth = params.get('fast') === '1' ? 6 : 1;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let reduced = motion.matches;
     let active = false, width = 0, height = 0, clock = 0, last = 0, raf = 0;
     let scanTimer = 0, resizeTimer = 0;
+    let bookingStarted = false;
     let ground, flakes = [], piles = [], clumps = [], dust = [];
     const savedPiles = new WeakMap();
 
-    function preference() {
-      try { return localStorage.getItem(CONFIG.storageKey); } catch { return null; }
-    }
-    function seasonal() {
-      const now = new Date();
-      return now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6);
-    }
-    function initialState() {
-      if (forced === '0') return false;
-      if (forced === '1') return true;
-      return seasonal() && preference() !== 'off';
-    }
     function wave(x, phase) {
       return 0.5 + (Math.sin(x * 0.013 + phase) +
         0.55 * Math.sin(x * 0.029 + phase * 1.7) +
@@ -153,11 +127,12 @@
     }
     function scan() {
       if (!active || document.hidden) return;
+      if (bookingStarted) { piles = []; clumps = []; queueFrame(); return; }
       let candidates;
       try { candidates = document.querySelectorAll(CONFIG.ui.selector); } catch { candidates = []; }
       const next = [];
       for (const el of candidates) {
-        if (el === button || el === canvas) continue;
+        if (el === canvas) continue;
         let pile = savedPiles.get(el);
         if (!pile) {
           pile = { el, map:null, rect:null, visible:false, slide:null, cooldown:clock + random(...CONFIG.slide.pause) };
@@ -402,7 +377,7 @@
       if (active && !document.hidden && !raf) raf = requestAnimationFrame(frame);
     }
     function restack() {
-      button.hidden = Boolean(document.querySelector('dialog[open]'));
+      if (document.querySelector('dialog[open]')) { bookingStarted = true; piles = []; clumps = []; }
       // Un singur canvas, inclusiv peste dialogurile din top layer.
       if (active && typeof canvas.showPopover === 'function') {
         try {
@@ -411,12 +386,8 @@
         } catch { canvas.removeAttribute('popover'); }
       }
     }
-    function setActive(value, persist = false) {
+    function setActive(value) {
       active = value;
-      button.setAttribute('aria-pressed', String(active));
-      const label = active ? 'Oprește ninsoarea' : 'Pornește ninsoarea';
-      button.setAttribute('aria-label', label); button.title = label;
-      if (persist) { try { localStorage.setItem(CONFIG.storageKey, active ? 'on' : 'off'); } catch {} }
       cancelAnimationFrame(raf); raf = 0; last = 0;
       clearInterval(scanTimer);
       if (active) {
@@ -428,7 +399,6 @@
         canvas.style.display = 'none'; clumps = []; dust = [];
       }
     }
-    button.addEventListener('click', () => setActive(!active, true));
     addEventListener('resize', () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => { if (active) resize(); }, CONFIG.resizeDelay);
@@ -442,22 +412,19 @@
       reduced = event.matches; clumps = []; dust = [];
       cancelAnimationFrame(raf); raf = 0; last = 0; queueFrame();
     });
-    addEventListener('storage', event => {
-      if (event.key === CONFIG.storageKey && forced !== '1' && forced !== '0') setActive(initialState());
-    });
     const dialogs = new MutationObserver(records => {
       if (records.some(record => record.target instanceof HTMLDialogElement)) {
         restack(); scan();
       }
     });
     dialogs.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
-    setActive(initialState());
+    setActive(false);
     async function syncTheme() {
       if (document.hidden) return;
       try { const r = await fetch('/api/theme', {cache:'no-store'}); if (!r.ok) return;
         const state = await r.json();
-        if (typeof state.christmas === 'boolean' && forced !== '0' && forced !== '1') {
-          const next = state.christmas && preference() !== 'off';
+        if (typeof state.christmas === 'boolean') {
+          const next = state.christmas;
           if (next !== active) setActive(next);
         }
       } catch {}
