@@ -7,7 +7,7 @@
     layers: [
       { radius: [0.5, 1.2], speed: [14, 24], alpha: [0.18, 0.36] },
       { radius: [1.5, 2.5], speed: [28, 48], alpha: [0.48, 0.72] },
-      { radius: [3, 4], speed: [52, 82], alpha: [0.72, 0.94] }
+      { radius: [3, 4], speed: [52, 82], alpha: [0.32, 0.55] }
     ],
     ground: { step: 4, desktopMax: 70, phoneMax: 45, growth: 1.5 },
     ui: {
@@ -202,25 +202,31 @@
       clumps = []; dust = [];
       scan(); queueFrame();
     }
-    function surfacePath(map, left, baseline) {
+    function shoulder(pile, x) {
+      const r = x < pile.left ? pile.left : x > pile.map.width - pile.right ? pile.right : 0;
+      if (!r) return 0;
+      const dx = x < pile.left ? r - x : x - (pile.map.width - r);
+      return r - Math.sqrt(Math.max(0, r * r - dx * dx));
+    }
+    function surfacePath(map, left, baseline, pile) {
       const spacing = map.width / (map.h.length - 1);
-      ctx.moveTo(left, baseline - map.h[0]);
+      ctx.moveTo(left, baseline + (pile ? shoulder(pile, 0) : 0) - map.h[0]);
       for (let i = 1; i < map.h.length - 1; i++) {
-        const x = left + i * spacing, y = baseline - map.h[i];
-        ctx.quadraticCurveTo(x, y, x + spacing / 2, baseline - (map.h[i] + map.h[i + 1]) / 2);
+        const x = left + i * spacing, y = baseline + (pile ? shoulder(pile, i * spacing) : 0) - map.h[i];
+        ctx.quadraticCurveTo(x, y, x + spacing / 2, baseline + (pile ? shoulder(pile, (i + .5) * spacing) : 0) - (map.h[i] + map.h[i + 1]) / 2);
       }
       ctx.lineTo(left + map.width, baseline - map.h[map.h.length - 1]);
     }
-    function drawMap(map, left, baseline, floor) {
-      ctx.beginPath(); surfacePath(map, left, baseline);
-      ctx.lineTo(left + map.width, baseline + 1); ctx.lineTo(left, baseline + 1); ctx.closePath();
+    function drawMap(map, left, baseline, floor, pile) {
+      ctx.beginPath(); surfacePath(map, left, baseline, pile);
+      for (let i = map.h.length - 1; i >= 0; i--) { const x = i * map.width / (map.h.length - 1); ctx.lineTo(left + x, baseline + (pile ? shoulder(pile, x) : 1)); } ctx.closePath();
       const gradient = ctx.createLinearGradient(0, baseline - (floor ? CONFIG.ground.desktopMax : 14), 0, baseline);
       gradient.addColorStop(0, floor ? '#f7faff' : '#f6f9ff');
       gradient.addColorStop(1, floor ? '#d9e5f3' : '#e6eef8');
       ctx.fillStyle = gradient; ctx.fill();
-      ctx.beginPath(); surfacePath(map, left, baseline);
+      ctx.beginPath(); surfacePath(map, left, baseline, pile);
       ctx.strokeStyle = '#ffffffcc'; ctx.lineWidth = 0.7; ctx.stroke();
-      if (!floor) {
+      if (!floor && !pile) {
         ctx.beginPath(); ctx.moveTo(left + 2, baseline); ctx.lineTo(left + map.width - 2, baseline);
         ctx.strokeStyle = '#aec5dc66'; ctx.lineWidth = 0.6; ctx.stroke();
       }
@@ -248,7 +254,7 @@
       const u = random(0, slide.portion);
       const local = (slide.side < 0 ? u : 1 - u) * pile.map.width;
       clumps.push({ pile, local, side:slide.side, x:pile.rect.left + local,
-        y:pile.rect.top - sample(pile.map, local), radius:random(1.2, 3.4),
+        y:pile.rect.top + shoulder(pile, local) - sample(pile.map, local), radius:random(1.2, 3.4),
         vx:slide.side * random(40, 90), vy:0, age:0, fallAge:0, falling:false,
         splitAt:Math.random() < 0.3 ? random(0.18, 0.4) : Infinity });
     }
@@ -327,8 +333,8 @@
             if (!pile.visible || Math.abs(pile.rect.top - pile.previous.top) > 4) continue;
             const local = flake.x - pile.rect.left;
             if (local <= 1 || local >= pile.map.width - 1) continue;
-            const surface = pile.rect.top - sample(pile.map, local);
-            const previousSurface = pile.previous.top - sample(pile.map, previousX - pile.previous.left);
+            const surface = pile.rect.top + shoulder(pile, local) - sample(pile.map, local);
+            const previousSurface = pile.previous.top + shoulder(pile, local) - sample(pile.map, previousX - pile.previous.left);
             if (previousY + flake.radius < previousSurface && flake.y + flake.radius >= surface && surface < first && isTopmost(pile, flake.x)) {
               landing = pile; first = surface;
             }
@@ -352,7 +358,7 @@
       ctx.clearRect(0, 0, width, height);
       ctx.globalAlpha = 1;
       for (const pile of piles) {
-        if (pile.visible && isTopmost(pile, pile.rect.left + pile.rect.width / 2)) drawMap(pile.map, pile.rect.left, pile.rect.top, false);
+        if (pile.visible && isTopmost(pile, pile.rect.left + pile.rect.width / 2)) drawMap(pile.map, pile.rect.left, pile.rect.top, false, pile);
       }
       drawMap(ground, 0, height, true);
       if (reduced) return;
@@ -364,7 +370,7 @@
           ctx.fillStyle = glow; dot(flake.x, flake.y, flake.radius * 2.7, flake.alpha * 0.5);
           ctx.fillStyle = '#ffffff';
         }
-        dot(flake.x, flake.y, flake.radius, flake.alpha);
+        const haze = ctx.createRadialGradient(flake.x, flake.y, 0, flake.x, flake.y, flake.radius * 1.4); haze.addColorStop(0, '#ffffff'); haze.addColorStop(.35, '#f1f6ffcc'); haze.addColorStop(1, '#ffffff00'); ctx.fillStyle = haze; dot(flake.x, flake.y, flake.radius * 1.4, flake.alpha); ctx.fillStyle = '#ffffff';
       }
       for (const ball of clumps) dot(ball.x, ball.y, ball.radius, 1 - Math.max(0, ball.fallAge - CONFIG.slide.fadeAfter) / CONFIG.slide.fadeDuration);
       for (const particle of dust) dot(particle.x, particle.y, 0.8, (1 - particle.age / particle.life) * 0.65);
@@ -446,6 +452,18 @@
     });
     dialogs.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
     setActive(initialState());
+    async function syncTheme() {
+      if (document.hidden) return;
+      try { const r = await fetch('/api/theme', {cache:'no-store'}); if (!r.ok) return;
+        const state = await r.json();
+        if (typeof state.christmas === 'boolean' && forced !== '0' && forced !== '1') {
+          const next = state.christmas && preference() !== 'off';
+          if (next !== active) setActive(next);
+        }
+      } catch {}
+    }
+    void syncTheme(); setInterval(syncTheme, 5000);
+    addEventListener('stk-theme-change', syncTheme);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
   else boot();

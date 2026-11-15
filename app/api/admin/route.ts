@@ -1,3 +1,4 @@
+import { themeRequest } from "../../../lib/site-theme";
 import { bookingDb, bookingJson as json, type Booking } from "../../../lib/booking-store";
 import { SERVICES, validServiceSelection } from "../../../lib/shop";
 
@@ -97,6 +98,12 @@ export async function POST(req: Request) {
       return sessionResponse(session.access_token, Math.max(1, Math.floor(session.expires_in ?? 3600)));
     }
     if (!await authenticated(req)) return json({ error: "Sesiunea a expirat. Autentifică-te din nou." }, 401);
+    if (body.action === "set-theme") {
+      if (typeof body.christmas !== "boolean") return json({error:"Setare invalidă."},400);
+      const result = await themeRequest({method:"PATCH", headers:{Prefer:"return=representation"}, body:JSON.stringify({christmas:body.christmas})});
+      if (!result.ok || !(await result.json() as {christmas:boolean}[]).length) return json({error:"Setarea nu a fost salvată. Verifică migrarea site_settings în Supabase."},503);
+      return json({ok:true});
+    }
     if (typeof body.id !== "string" || !body.id.trim() || body.id.length > 256) return json({ error: "Cod invalid." }, 400);
     const query = "?" + new URLSearchParams({ id: "eq." + body.id });
     const headers = { Prefer: "return=representation" };
