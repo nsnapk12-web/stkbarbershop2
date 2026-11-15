@@ -2,18 +2,18 @@
   'use strict';
 
   const CONFIG = {
-    flakes: { desktop: 70, phone: 35, breakpoint: 640 },
+    flakes: { desktop: 90, phone: 46, breakpoint: 640 },
     wind: { strength: 16, frequencyA: 0.09, frequencyB: 0.037 },
     layers: [
-      { radius: [0.5, 1.2], speed: [14, 24], alpha: [0.18, 0.36] },
-      { radius: [1.5, 2.5], speed: [28, 48], alpha: [0.48, 0.72] },
-      { radius: [3, 4], speed: [52, 82], alpha: [0.32, 0.55] }
+      { radius: [0.5, 1.2], speed: [18, 30], alpha: [0.18, 0.36] },
+      { radius: [1.5, 2.5], speed: [35, 60], alpha: [0.48, 0.72] },
+      { radius: [3, 4], speed: [65, 100], alpha: [0.32, 0.55] }
     ],
-    ground: { step: 4, desktopMax: 150, phoneMax: 90, growth: 5.5 },
+    ground: { step: 4, desktopMax: 150, phoneMax: 90, growth: 8 },
     ui: {
       step: 3, minHeight: 5, maxHeight: 14, growth: 2.8,
       maxElements: 40, minWidth: 28, minElementHeight: 16, maxWidth: 900,
-      selector: 'button, [role="button"], a[class*="btn" i], a[class*="button" i], a[class*="cta" i], [class*="card" i], [class*="package" i], [class*="price" i], [data-xmas-snow]'
+      selector: 'header button.primary, .hero .actions button.primary, #contact button.primary, .services > div, .cards > article, [data-xmas-snow]'
     },
     slide: {
       capacity: 0.55, peak: 0.92, duration: 1,
@@ -66,12 +66,19 @@
     }
     function makeMap(w, step, max, old, radiusLeft = 0, radiusRight = 0, floor = false) {
       const count = Math.ceil(w / step) + 1;
-      const map = { width: w, h: new Float32Array(count), cap: new Float32Array(count), phase: old ? old.phase : random(0, 6.28) };
+      const map = { terrain: floor, max, width: w, h: new Float32Array(count), cap: new Float32Array(count), phase: old ? old.phase : random(0, 6.28) };
       for (let i = 0; i < count; i++) {
         const x = i * w / (count - 1);
         const taper = smooth(x / Math.max(3, radiusLeft)) * smooth((w - x) / Math.max(3, radiusRight));
         const edge = floor ? 1 : taper;
-        map.cap[i] = max * (0.6 + 0.4 * wave(x * 0.6, map.phase)) * edge;
+        // Movile largi, inegale, păstrate la redimensionare.
+        let drift = 0;
+        for (let hill = 0; hill < 5; hill++) {
+          const center = w * ((hill + 0.25 + 0.5 * Math.sin(map.phase + hill * 7.1)) / 5);
+          const spread = w * (0.045 + 0.035 * (0.5 + 0.5 * Math.sin(hill * 3.7 + map.phase)));
+          drift += (0.4 + 0.5 * (0.5 + 0.5 * Math.sin(hill * 5.3 + map.phase))) * Math.exp(-0.5 * ((x-center)/spread)**2);
+        }
+        map.cap[i] = max * (floor ? clamp(0.22 + drift * 0.7, 0.22, 1) : 0.6 + 0.4 * wave(x * 0.6, map.phase)) * edge;
         const start = floor ? 3 + 3 * wave(x, map.phase) : (0.7 + wave(x, map.phase)) * edge;
         map.h[i] = Math.min(map.cap[i], old ? sample(old, x / w * old.width) : start);
       }
@@ -87,7 +94,7 @@
         if (cap <= 0) continue;
         const room = Math.max(0, 1 - map.h[i] / cap);
         const gaussian = Math.exp(-0.5 * ((i - center) / sigma) ** 2);
-        map.h[i] = Math.min(cap, map.h[i] + amount * growth * gaussian * room * room);
+        map.h[i] = Math.min(cap, map.h[i] + amount * growth * gaussian * room * room * (map.terrain ? 0.35 + 1.65 * cap / map.max : 1));
       }
       // Netezire simultană, pentru a evita deplasarea movilelor într-o direcție.
       const copy = map.h.slice(Math.max(0, start - 1), Math.min(map.h.length, end + 2));
@@ -132,7 +139,7 @@
       try { candidates = document.querySelectorAll(CONFIG.ui.selector); } catch { candidates = []; }
       const next = [];
       for (const el of candidates) {
-        if (el === canvas) continue;
+        if (el === canvas || el.parentElement?.closest('.services > div, .cards > article, [data-xmas-snow]')) continue;
         let pile = savedPiles.get(el);
         if (!pile) {
           pile = { el, map:null, rect:null, visible:false, slide:null, cooldown:clock + random(...CONFIG.slide.pause) };
@@ -190,7 +197,7 @@
         const x = left + i * spacing, y = baseline + (pile ? shoulder(pile, i * spacing) : 0) - map.h[i];
         ctx.quadraticCurveTo(x, y, x + spacing / 2, baseline + (pile ? shoulder(pile, (i + .5) * spacing) : 0) - (map.h[i] + map.h[i + 1]) / 2);
       }
-      ctx.lineTo(left + map.width, baseline - map.h[map.h.length - 1]);
+      ctx.lineTo(left + map.width, baseline + (pile ? shoulder(pile, map.width) : 0) - map.h[map.h.length - 1]);
     }
     function drawMap(map, left, baseline, floor, pile) {
       ctx.beginPath(); surfacePath(map, left, baseline, pile);
