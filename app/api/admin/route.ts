@@ -3,8 +3,6 @@ import { SERVICES, validServiceSelection } from "../../../lib/shop";
 
 import { salonTime, statusOf } from "../../../lib/schedule";
 
-import { themeRequest } from "../../../lib/site-theme";
-
 const cookie = "stk_admin";
 type AuthUser = { app_metadata?: { stk_admin?: boolean } };
 type AuthSession = { access_token?: string; expires_in?: number; user?: AuthUser };
@@ -99,17 +97,6 @@ export async function POST(req: Request) {
       return sessionResponse(session.access_token, Math.max(1, Math.floor(session.expires_in ?? 3600)));
     }
     if (!await authenticated(req)) return json({ error: "Sesiunea a expirat. Autentifică-te din nou." }, 401);
-    if (body.action === "set-theme") {
-      if (typeof body.christmas !== "boolean") return json({error: "Setare invalidă."}, 400);
-      const saved = await themeRequest({
-        method: "PATCH", headers: {Prefer: "return=representation"},
-        body: JSON.stringify({christmas: body.christmas}),
-      });
-      if (!saved.ok) return json({error: "Tema nu a fost salvată. Configurarea temei în Supabase trebuie verificată."}, 503);
-      const rows = await saved.json() as {christmas: boolean}[];
-      if (rows.length !== 1) return json({error: "Tema nu este încă configurată."}, 503);
-      return json({christmas: rows[0].christmas});
-    }
     if (typeof body.id !== "string" || !body.id.trim() || body.id.length > 256) return json({ error: "Cod invalid." }, 400);
     const query = "?" + new URLSearchParams({ id: "eq." + body.id });
     const headers = { Prefer: "return=representation" };

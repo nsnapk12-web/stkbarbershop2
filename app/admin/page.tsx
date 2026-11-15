@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Booking } from "../../lib/booking-store";
 import { SERVICES } from "../../lib/shop";
 import "./admin.css";
-import { ThemeToggle } from "../../components/theme-toggle";
 import { statusOf } from "../../lib/schedule";
 
 const time = (n: number) => [Math.floor(n / 60), n % 60].map(v => String(v).padStart(2, "0")).join(":");
@@ -110,7 +109,6 @@ export default function Admin() {
       <label>Parolă admin<input name="password" type="password" autoComplete="current-password" required /></label>
       <button disabled={busy}>Intră</button>
     </form> : <>
-      <ThemeToggle />
       <div className="agenda-filters" aria-label="Filtrează programările">
         {([["upcoming","Urmează"],["finished","Finalizate"]] as const).map(([key,label]) =>
           <button key={key} aria-pressed={filter===key} onClick={()=>{setFilter(key);setEdit(null);setRemove(null)}}>{label}</button>)}
