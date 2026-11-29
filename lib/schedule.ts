@@ -1,4 +1,4 @@
-import { HOURS, MAX_DAYS_AHEAD, MIN_LEAD_MINUTES, SERVICES, TIMEZONE, type Service } from "./shop";
+import { HOURS, MAX_DAYS_AHEAD, MIN_LEAD_MINUTES, TIMEZONE, type Service } from "./shop";
 
 const clock = new Intl.DateTimeFormat("sv-SE", {
   timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
@@ -8,9 +8,8 @@ export function salonTime(instant = Date.now()) {
   const local = clock.format(instant);
   return { date: local.slice(0, 10), minute: Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16)) };
 }
-type Interval = { start: number; end: number; services: string[] };
-export const hasCut = (services: Service[]) => services.some(s => s.category === "tunsori" || s.category === "pachete");
-const cutIds = new Set(SERVICES.filter(s => hasCut([s])).map(s => s.id));
+type Interval = { start: number; end: number };
+const hasCut = (services: Service[]) => services.some(s => s.category === "tunsori" || s.category === "pachete");
 export function schedule(date: string, services: Service[], rows: Interval[], now = Date.now()) {
   const today = salonTime(now);
   const stamp = Date.parse(date + "T00:00:00Z");
@@ -23,11 +22,10 @@ export function schedule(date: string, services: Service[], rows: Interval[], no
   const duration = services.reduce((sum,s) => sum + s.minutes, 0);
   const hair = hasCut(services);
   const step = hair ? (services.length === 1 && services[0].category === "tunsori" ? 45 : 60) : 15;
-  const blocking = rows.filter(row => row.services.some(id => cutIds.has(id)) === hair);
   const earliest = salonTime(now + MIN_LEAD_MINUTES * 60000);
   for (let t = hours[0]*60; t + duration <= hours[1]*60; t += step) {
     if (date < earliest.date || (date === earliest.date && t < earliest.minute)) continue;
-    if (blocking.some(row => t < row.end && t + duration > row.start)) occupied.push(t);
+    if (rows.some(row => t < row.end && t + duration > row.start)) occupied.push(t);
     else slots.push(t);
   }
   if (rows.length === 0 && slots.includes(13 * 60)) recommended.add(13 * 60);

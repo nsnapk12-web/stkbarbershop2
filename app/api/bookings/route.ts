@@ -1,6 +1,6 @@
-import { bookingDb, bookingJson as json, type Booking } from '../../../lib/booking-store';
+import { bookingDb, bookingJson as json } from '../../../lib/booking-store';
 import {SERVICES,validServiceSelection} from '../../../lib/shop';
-import { hasCut, schedule } from "../../../lib/schedule";
+import { schedule } from "../../../lib/schedule";
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const date = params.get("date") ?? "";
@@ -8,8 +8,8 @@ export async function GET(req: Request) {
   const chosen = SERVICES.filter(s => ids.includes(s.id));
   if (!validServiceSelection(chosen)) return json({error: "Selectează serviciile."}, 400);
   try {
-    const query = new URLSearchParams({date: "eq." + date, select: "start,end,services", order:"start.asc,id.asc"});
-    const rows: Pick<Booking,"start"|"end"|"services">[] = [];
+    const query = new URLSearchParams({date: "eq." + date, select: "start,end", order:"start.asc,id.asc"});
+    const rows: { start: number; end: number }[] = [];
     for (let offset = 0; ; offset += 500) {
       const result = await bookingDb("?" + query + "&limit=500&offset=" + offset);
       if (!result.ok) throw new Error();
@@ -35,11 +35,11 @@ export async function POST(req: Request) {
     }
     // Recheck the selected interval even if the calendar was opened earlier.
     const query = new URLSearchParams({ date: "eq." + b.date, start: "lt." + (b.start + duration),
-      end: "gt." + b.start, select: "start,end,services" });
+      end: "gt." + b.start, select: "start,end", limit: "1" });
     const matches = await bookingDb("?" + query);
     if (!matches.ok) throw new Error();
-    const occupied = await matches.json() as Pick<Booking,"services">[];
-    if (occupied.some(row => hasCut(SERVICES.filter(s => row.services.includes(s.id))) === hasCut(chosen))) {
+    const occupied = await matches.json() as { start: number; end: number }[];
+    if (occupied.length) {
       return json({error: "Ora tocmai a fost rezervată. Alege alta."}, 409);
     }
     const id = crypto.randomUUID();
