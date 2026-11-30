@@ -60,7 +60,14 @@ export default defineConfig(async ({ command }) => {
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
         inspectorPort: false,
         config: {
-          ...localBindingConfig,
+          ...(command === "serve" ? localBindingConfig : {
+            name: "stk-barbershop",
+            main: "./worker/index.ts",
+            compatibility_date: "2026-05-15",
+            compatibility_flags: ["nodejs_compat"],
+            workers_dev: true,
+            vars: { SUPABASE_URL: "https://bxokgyuwrlxnbndjpfto.supabase.co" },
+          }),
           ...(command === "serve"
             ? {
                 services: [

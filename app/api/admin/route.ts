@@ -61,7 +61,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
   // Netlify can forward the request with an internal URL.
-  const productionOrigin = "https://euphonious-meerkat-3630a9.netlify.app";
+  const productionOrigin = "https://stkbarbershop1.netlify.app";
   const sameOriginBrowser = req.headers.get("sec-fetch-site") === "same-origin" &&
     req.headers.get("content-type")?.split(";")[0].trim() === "application/json";
   if (!origin || (origin !== new URL(req.url).origin && origin !== productionOrigin && !sameOriginBrowser)) {
