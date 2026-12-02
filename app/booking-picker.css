@@ -1,0 +1,132 @@
+.booking-picker { color: #f1f2f5; }
+.booking-picker .picker-segments {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background:
+    radial-gradient(75% 120% at 22% 150%, #344b83 30%, transparent 32%),
+    radial-gradient(65% 150% at 58% 170%, #243761 44%, transparent 46%),
+    radial-gradient(ellipse at 14% 110%, #426ede48, transparent 49%),
+    radial-gradient(ellipse at 87% 0%, #486bcd55, transparent 58%),
+    linear-gradient(110deg, #131a2bed, #101629ed);
+  border: 1px solid #a7bfff36;
+  box-shadow: inset 0 1px #e4ecff30, inset 0 -1px #18243e;
+}
+.booking-picker .picker-segments button {
+  min-height: 44px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  font-size: .83rem;
+  font-weight: 550;
+  color: #dbe3f5;
+}
+.booking-picker .picker-segments button[aria-pressed="true"] { color: white; }
+.picker-segments:has(> :nth-child(2)[aria-pressed="true"]) { --segment: 1; }
+.picker-segments:has(> :nth-child(3)[aria-pressed="true"]) { --segment: 2; }
+.picker-segments:has(> :nth-child(4)[aria-pressed="true"]) { --segment: 3; }
+.booking-picker .picker-segments::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 12px) / 4);
+  border-radius: 11px;
+  transform: translateX(calc(var(--segment, 0) * (100% + 2px)));
+  background: linear-gradient(165deg, #e0eaff40, #dbe7ff0d 45%, #b5ceff19), linear-gradient(110deg, #324fa6eb, #253d86e6);
+  box-shadow: inset 0 1px #edf3ffa6, inset 0 0 0 1px #c3d5ff55, 0 2px 5px #09102652;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.picker-content { max-height: 41dvh; overflow: auto; scrollbar-width: thin; }
+.package-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.booking-picker .picker-option {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  text-align: left;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #ffffff12;
+  box-shadow: none;
+  background: transparent;
+  color: #f4f4f7;
+  font: inherit;
+  cursor: pointer;
+}
+.service-options .picker-option { grid-template-columns: 1fr auto auto; }
+.service-options .picker-description { grid-column: 1; grid-row: 2; }
+.service-options .picker-cost, .service-options .picker-mark { grid-row: 1 / 3; }
+.picker-name { font-size: .97rem; line-height: 1.25; letter-spacing: -.025em; }
+.picker-cost { font-variant-numeric: tabular-nums; font-size: .92rem; font-weight: 600; }
+.picker-description, .picker-cost small { color: #b7bbc5; font-size: .77rem; line-height: 1.4; font-weight: 400; }
+.picker-mark { width: 19px; height: 19px; border: 1px solid #717581; border-radius: 50%; display: grid; place-items: center; }
+.picker-option[aria-pressed="true"] .picker-mark { background: #acc4ff; color: #101925; border-color: transparent; }
+.booking-picker .package-options .picker-option {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: 9px 4px;
+  padding: clamp(10px, 3vw, 16px);
+  border: 1px solid #383b43;
+  border-radius: 16px;
+  background: linear-gradient(155deg,#23262e,#17191e);
+}
+.package-options .picker-name { font-size: clamp(1rem,2.7vw,1.22rem); }
+.package-options .picker-mark { grid-column: 2; grid-row: 1; }
+.package-options .picker-description, .package-options .picker-cost { grid-column: 1 / -1; }
+.package-options .picker-cost { padding-top: 6px; }
+.booking-picker .package-options .picker-option[aria-pressed="true"] { border-color: #92aff2; background: #1b253a; }
+.booking-picker .holiday-info { margin: 8px 0 0; border: 0; border-radius: 0; background: transparent; }
+.booking-picker .holiday-info summary { min-height: 44px; padding: 8px 4px; gap: 8px; font-size: .81rem; color: #b9c0ce; }
+.booking-picker .holiday-chevron { margin-left: 0; width: 14px; }
+.booking-picker .holiday-info summary:hover { background: transparent; color: white; }
+.booking-picker .holiday-body { padding-inline: 4px; }
+.booking-picker .holiday-info .holiday-period { margin: 4px 0 10px; }
+.booking-picker :is(button,summary):focus-visible { outline: 2px solid #a8c2ff; outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .picker-segments::before { transition: transform .24s cubic-bezier(.2,.8,.2,1); }
+  .picker-option, .picker-segments button { transition: background-color .18s, border-color .18s, color .18s; }
+  .package-options, .service-options { animation: picker-show .18s ease-out both; }
+  @keyframes picker-show { from { opacity: .45; transform: translateY(3px); } }
+}
+@media (max-width: 365px) {
+  .package-options { grid-template-columns: 1fr; }
+  .package-options .picker-option { row-gap: 4px; }
+}
+@media (max-height: 650px) { .picker-content { max-height: none; overflow: visible; } }
+
+@media (hover: hover) {
+  .picker-segments button[aria-pressed="false"]:hover { background: #dce6ff13; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .booking-picker .picker-segments::before { display: none; }
+  .booking-picker .picker-segments { background: #141b2a; }
+  .booking-picker .picker-segments button[aria-pressed="true"] {
+    background: #2c4486; outline: 1px solid #c5d6ff; outline-offset: -1px;
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+
+/* Draw the selection in place so the price and label stay easy to read. */
+@media (prefers-reduced-motion: no-preference) {
+  .picker-mark { transition: background-color .15s ease-out, border-color .15s ease-out; }
+  .picker-mark svg path { stroke-dasharray: 26; animation: draw-selection .2s cubic-bezier(.22,1,.36,1); }
+  .holiday-info .holiday-chevron { transition: transform .18s cubic-bezier(.22,1,.36,1); }
+  .holiday-info[open] .holiday-body { animation: disclosure-in .18s ease-out; }
+  @keyframes draw-selection { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+  @keyframes disclosure-in { from { opacity: 0; transform: translateY(-3px); } }
+}

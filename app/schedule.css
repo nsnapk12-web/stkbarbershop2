@@ -1,0 +1,41 @@
+.time-picker .slots button.recommended { outline: 2px solid #739dff; outline-offset: -2px; animation: recommended-pulse 2.6s ease-in-out infinite !important; }
+.time-picker .recommend-note { color:#b7cdff; font-size:.85rem; margin:.5rem 0 1rem; }
+@keyframes recommended-pulse { 50% { box-shadow:inset 0 0 12px #5589ff70,0 0 7px #5589ff44; } }
+@media (prefers-reduced-motion:reduce) { .time-picker .slots button.recommended { animation:none !important; } }
+
+.time-picker .slots button:disabled {
+  color: #a0a4af; background: #23262e; border-color: #424650;
+  text-decoration: line-through; text-decoration-thickness: 2px;
+  cursor: not-allowed; transform: none; box-shadow: none; opacity: 1;
+}
+
+.booking.service-selection, dialog .booking { background: #0b0c0f; }
+dialog .booking .bookingfoot { background: #0b0c0f; }
+.holiday-info { margin-block: 1rem; color: #d6d8df; }
+.holiday-info summary { cursor: pointer; }
+.holiday-info { max-width: 42rem; border: 1px solid #303540; border-radius: 14px; background: #12151b; overflow: clip; }
+.holiday-info summary { display: flex; align-items: center; gap: 12px; padding: 14px; list-style: none; }
+.holiday-info summary::-webkit-details-marker { display: none; }
+.holiday-info summary:focus-visible { outline: 2px solid #8daaff; outline-offset: -3px; border-radius: 13px; }
+.holiday-info summary:hover { background: #191d26; }
+.holiday-info summary strong, .holiday-info summary small { display: block; }
+.holiday-info summary strong { font-size: .97rem; color: #f3f4f8; }
+.holiday-info summary small { margin-top: 3px; font-size: .76rem; color: #aeb5c4; }
+.holiday-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: #202c49; color: #afc6ff; }
+.holiday-chevron { flex: none; margin-left: auto; }
+.holiday-info[open] .holiday-chevron { transform: rotate(180deg); }
+.holiday-body { padding: 0 14px 14px; font-size: .83rem; line-height: 1.45; }
+.holiday-body table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.holiday-body caption { text-align: left; padding: 12px 0 7px; border-top: 1px solid #303540; font-weight: 600; color: #f3f4f8; }
+.holiday-body th, .holiday-body td { padding: 7px 2px; border-bottom: 1px solid #292e38; text-align: right; }
+.holiday-body th:first-child { text-align: left; }
+.holiday-body thead th { font-size: .74rem; color: #b3bac8; font-weight: 500; }
+.holiday-body tbody th { font-weight: 500; }
+.holiday-body td { font-weight: 650; white-space: nowrap; }
+.holiday-body td:last-child { color: #b1c7ff; }
+.holiday-body td small { font-size: .73rem; font-weight: 400; }
+.holiday-info .holiday-body p { margin: 10px 0 14px; font-size: .8rem; line-height: 1.45; color: #bdc3cf; }
+.holiday-body dl { margin: 0; display: grid; gap: 7px; }
+.holiday-body dl div { display: grid; grid-template-columns: 4rem 1fr; gap: 4px; }
+.holiday-body dt { font-weight: 650; color: #e4e7ef; }
+.holiday-body dd { margin: 0; color: #bdc3cf; }

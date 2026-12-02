@@ -1,0 +1,27 @@
+.stk-admin { width: min(100% - 2rem, 720px); margin: 3rem auto; color: #f4f6ff; }
+.stk-admin header { display: flex; position: static; align-items: center; justify-content: space-between; gap: 1rem; padding: 0; border: 0; background: none; }
+.stk-admin h1 { font-size: clamp(2rem, 7vw, 3.5rem); margin: 0 0 1rem; }
+.stk-admin h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.admin-card { background: #171c29; border: 1px solid #333c52; border-radius: 1rem; padding: 1rem; margin: 1rem 0; }
+.stk-admin p { margin: .35rem 0; }
+.stk-admin small { color: #bcc6df; }
+.stk-admin a { color: #b4c9ff; text-decoration: underline; }
+.stk-admin form { display: grid; gap: .75rem; }
+.stk-admin article form { margin-top: 1rem; }
+.stk-admin label { display: grid; gap: .25rem; }
+.stk-admin input:not([type=checkbox]) { width: 100%; padding: .65rem; background: #101421; border: 1px solid #58647c; border-radius: .5rem; color-scheme: dark; }
+.stk-admin .admin-check { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; }
+.stk-admin button { min-height: 44px; padding: .5rem .85rem; background: #273c70; color: white; border-radius: .55rem; }
+.stk-admin button:disabled { opacity: .6; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; }
+.admin-error { color: #ffb5b5; }
+
+.agenda-filters { display:flex; gap:.25rem; padding:.25rem; border-radius:.85rem; background:#121827; margin:1rem 0; }
+.agenda-filters button { flex:1; background:transparent; color:#bdc7de; }
+.agenda-filters button[aria-pressed=true] { background:#293f72; color:white; }
+.stk-admin .agenda-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:.4rem 1rem; margin:.35rem 0; }
+.agenda-head time { font-size:clamp(1.8rem,7vw,2.5rem); font-variant-numeric:tabular-nums; color:#b7ceff; }
+.agenda-head span { font-size:clamp(1.35rem,5vw,1.8rem); overflow-wrap:anywhere; }
+
+.agenda-toast { position:fixed; bottom:max(1rem,env(safe-area-inset-bottom)); right:1rem; max-width:min(22rem,calc(100vw - 2rem)); z-index:20; pointer-events:none; background:#12203b; border:1px solid #6289c9; padding:.8rem 1rem; border-radius:14px; color:#f2f6ff; box-shadow:0 4px 20px #0005; }
+@media(prefers-reduced-motion:no-preference){.agenda-toast { animation:agenda-notify .22s ease-out; } @keyframes agenda-notify { from {opacity:0;transform:translateY(8px)} to {opacity:1;transform:translateY(0)} }}
