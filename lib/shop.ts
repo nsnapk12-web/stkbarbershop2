@@ -20,8 +20,8 @@ export const SERVICES: Service[] = [
   { id: "vopsit", category: "extra", name: "Vopsit Barbă", minutes: 15, price: 10, desc: "Vopsit barbă" },
   { id: "pensat", category: "extra", name: "Pensat cu Lamă", minutes: 15, price: 10, desc: "Pensat cu lamă" },
   // TODO: owner must confirm which haircut it includes.
-  { id: "streetlegend", category: "pachete", name: "Street Legend", minutes: 80, price: 60, contents: "Tuns + Barbă", includes: ["clasic", "tunsbarba"] },
-  { id: "theboss", category: "pachete", name: "The Boss", minutes: 80, price: 80, contents: "Tuns + Barbă + Mască + Vopsit + Pensat", includes: ["clasic", "tunsbarba", "masca", "vopsit", "pensat"] },
+  { id: "streetlegend", category: "pachete", name: "Street Legend", minutes: 60, price: 60, contents: "Tuns + Barbă", includes: ["clasic", "tunsbarba"] },
+  { id: "theboss", category: "pachete", name: "The Boss", minutes: 60, price: 80, contents: "Tuns + Barbă + Mască + Vopsit + Pensat", includes: ["clasic", "tunsbarba", "masca", "vopsit", "pensat"] },
 ];
 
 export const CATEGORIES = [{ id: "tunsori", label: "Tunsori" }, { id: "barba", label: "Barbă" }, { id: "extra", label: "Extra grooming" }, { id: "pachete", label: "Pachete" }] as const;
@@ -32,9 +32,10 @@ export const TIMEZONE = "Europe/Bucharest";
 export const SLOT_STEP_MINUTES = 60;
 export const MAX_DAYS_AHEAD = 60;
 export const MIN_LEAD_MINUTES = 60;
-export const HOURS: Record<number, readonly [number, number] | null> = { 1: [10,20], 2: [10,20], 3: [10,20], 4: [10,20], 5: [10,20], 6: [10,20], 0: null };
+export const LATE_SLOT_MIN_LEAD_MINUTES = 15;
+export const HOURS: Record<number, readonly [number, number] | null> = { 1: [10,24], 2: [10,24], 3: [10,24], 4: [10,24], 5: [10,24], 6: [10,24], 0: null };
 export const WEEKDAYS = ["Duminică", "Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"];
-export const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
+export const hourLabel = (hour: number) => `${String(hour % 24).padStart(2, "0")}:00`;
 
 export const CONTACT = {
   // TODO: replace with real address before launch
