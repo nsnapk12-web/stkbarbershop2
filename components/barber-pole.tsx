@@ -67,7 +67,8 @@ export function BarberPole() {
       const context = await vgpu.init();
       if (controller.signal.aborted) { context.dispose(); return; }
       gpu = context;
-      const surface = vgpu.surface(context, canvas!, { dpr: touch.matches ? 1 : [1, 1.5], alphaMode: 'premultiplied' });
+      const dpr: readonly [number, number] = touch.matches ? [1, 2] : [1, 1.5];
+      const surface = vgpu.surface(context, canvas!, { dpr, alphaMode: 'premultiplied' });
       const studio = { aspect: 1.6, turn: 0, light: 0, pitch: .19 };
       const pole = vgpu.effect(context, shader, { set: { studio } });
       await pole.compile(surface);
@@ -115,3 +116,4 @@ export function BarberPole() {
     <canvas ref={canvasRef} aria-hidden="true" />
   </div>;
 }
+
