@@ -1,6 +1,7 @@
 import { bookingDb, bookingJson as json } from '../../../lib/booking-store';
 import {SERVICES,validServiceSelection} from '../../../lib/shop';
 import { schedule } from "../../../lib/schedule";
+import { maintenanceEnabled } from "../../../lib/site-theme";
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const date = params.get("date") ?? "";
@@ -8,6 +9,7 @@ export async function GET(req: Request) {
   const chosen = SERVICES.filter(s => ids.includes(s.id));
   if (!validServiceSelection(chosen)) return json({error: "Selectează serviciile."}, 400);
   try {
+    if (await maintenanceEnabled()) return json({ error: "Programările sunt temporar oprite pentru mentenanță.", maintenance: true }, 503);
     const query = new URLSearchParams({date: "eq." + date, select: "start,end", order:"start.asc,id.asc"});
     const rows: { start: number; end: number }[] = [];
     for (let offset = 0; ; offset += 500) {
@@ -25,6 +27,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    if (await maintenanceEnabled()) return json({ error: "Programările sunt temporar oprite pentru mentenanță.", maintenance: true }, 503);
     const b = await req.json() as Record<string, any>;
     const chosen = SERVICES.filter(s => Array.isArray(b.services) && b.services.includes(s.id));
     const duration = chosen.reduce((n, s) => n + s.minutes, 0);
@@ -55,3 +58,4 @@ export async function POST(req: Request) {
     return json({ error: "Programarea nu a fost salvată. Încearcă din nou." }, 503);
   }
 }
+
