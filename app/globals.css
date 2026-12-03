@@ -513,3 +513,15 @@ dialog[open]:has(.booking.is-success) { max-height:100dvh; box-sizing:border-box
   .time-picker .slots button.recommended { animation: none !important; }
 }
 
+
+/* Google Maps links stay readable and easy to tap in the contact and booking flows. */
+.location-link,.booking-location{display:flex;align-items:center;gap:12px;color:#c5d5ff;text-decoration:none}
+.location-link{width:max-content;max-width:100%;margin:18px auto 0;padding:13px 18px;min-height:48px;border:1px solid #ffffff20;border-radius:999px;background:#ffffff08;font-size:.9rem;transition:background .2s,border-color .2s}
+.location-link:hover{background:#ffffff12;border-color:#ffffff38}
+.booking-location{min-height:56px;padding:12px 14px;margin:0 0 16px;border:1px solid #ffffff14;border-radius:14px;background:#ffffff06}
+.booking-location>svg,.ticket-location>svg{color:#9bb6ff;flex:none}
+.booking-location span{display:grid;gap:4px}
+.booking-location small,.ticket-location small{font-size:.75rem;color:#aab4c8}
+.booking-location strong,.ticket-location a{font-size:.9rem;font-weight:500;color:#dbe5ff;text-decoration:underline;text-underline-offset:3px}
+.ticket-confirmation .ticket-location{margin-top:12px}
+@media(max-width:700px){.location-link{font-size:.85rem;padding:12px 15px}}

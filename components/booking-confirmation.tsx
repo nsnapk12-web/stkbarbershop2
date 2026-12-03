@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { CircleCheck, UserRound } from "lucide-react"
+import { CircleCheck, MapPin, UserRound } from "lucide-react"
+import { CONTACT } from "../lib/shop"
 import JsBarcode from "jsbarcode"
 
 interface BookingConfirmationProps {
@@ -55,6 +56,10 @@ export function BookingConfirmation({
           <div className="ticket-services">
             <span>Serviciile tale</span>
             <ul>{services.map(service => <li key={service}>{service}</li>)}</ul>
+          </div>
+          <div className="ticket-client ticket-location">
+            <MapPin size={21} aria-hidden="true" />
+            <div><small>Locația frizeriei</small><a href={CONTACT.mapUrl} target="_blank" rel="noreferrer">Deschide Google Maps</a></div>
           </div>
         </div>
         <div className="ticket-tear" aria-hidden="true" />

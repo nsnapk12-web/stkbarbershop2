@@ -40,6 +40,7 @@ export const hourLabel = (hour: number) => `${String(hour % 24).padStart(2, "0")
 export const CONTACT = {
   // TODO: replace with real address before launch
   address: "[ADRESA REALĂ]",
+  mapUrl: "https://maps.app.goo.gl/L31u8xYuiLhccTxG7",
   phone: "0770 481 246",
   instagram: "https://www.instagram.com/stk.barbershop/",
   facebook: "https://facebook.com/stkbarbershop",
