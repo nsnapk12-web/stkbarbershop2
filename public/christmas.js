@@ -432,7 +432,7 @@
       try { const r = await fetch('/api/theme', {cache:'no-store'}); if (!r.ok) return;
         const state = await r.json();
         if (typeof state.christmas === 'boolean') {
-          const next = state.christmas;
+          const next = state.christmas && !document.querySelector('[data-xmas-no-snow]');
           if (next !== active) setActive(next);
         }
       } catch {}
@@ -443,3 +443,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, {once:true});
   else boot();
 })();
+
