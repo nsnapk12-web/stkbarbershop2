@@ -1,4 +1,4 @@
-import { themeRequest } from "../../../lib/site-theme";
+import { maintenanceRequest, themeRequest } from "../../../lib/site-theme";
 import { bookingDb, bookingJson as json, type Booking } from "../../../lib/booking-store";
 import { SERVICES, validServiceSelection } from "../../../lib/shop";
 
@@ -105,6 +105,15 @@ export async function POST(req: Request) {
       if (!result.ok || !(await result.json() as {christmas:boolean}[]).length) return json({error:"Setarea nu a fost salvată. Verifică migrarea site_settings în Supabase."},503);
       return json({ok:true});
     }
+    if (body.action === "set-maintenance") {
+      if (typeof body.maintenance !== "boolean") return json({ error: "Setare invalidă." }, 400);
+      const result = await maintenanceRequest({ method: "PATCH", headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ maintenance: body.maintenance }) });
+      if (!result.ok || !(await result.json() as { maintenance: boolean }[]).length) {
+        return json({ error: "Setarea nu a fost salvată. Aplică migrarea de mentenanță în Supabase." }, 503);
+      }
+      return json({ ok: true });
+    }
     if (typeof body.id !== "string" || !body.id.trim() || body.id.length > 256) return json({ error: "Cod invalid." }, 400);
     const query = "?" + new URLSearchParams({ id: "eq." + body.id });
     const headers = { Prefer: "return=representation" };
@@ -146,3 +155,4 @@ export async function POST(req: Request) {
     return json({ error: "Operațiunea nu a putut fi finalizată." }, 503);
   }
 }
+
