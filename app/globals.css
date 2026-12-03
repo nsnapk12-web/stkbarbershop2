@@ -434,6 +434,7 @@ dialog[open]:has(.booking.is-success) { max-height:100dvh; box-sizing:border-box
   aspect-ratio: 8 / 5;
   margin: clamp(20px, 4vw, 40px) auto 0;
   background: url('/stk-barber-pole.png') center / contain no-repeat;
+  background-image: image-set(url('/stk-barber-pole.png') 1x, url('/stk-barber-pole-2x.webp') 2x);
   isolation: isolate;
 }
 .barber-pole::before {
@@ -511,3 +512,4 @@ dialog[open]:has(.booking.is-success) { max-height:100dvh; box-sizing:border-box
   .service-group[data-in-view] > .service:nth-of-type(n) { animation-delay: 0s; }
   .time-picker .slots button.recommended { animation: none !important; }
 }
+
