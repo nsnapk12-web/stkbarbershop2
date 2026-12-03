@@ -5,7 +5,7 @@ import type { Booking } from "../../lib/booking-store";
 import {bookingPrice} from '../../lib/holiday';
 import { SERVICES } from "../../lib/shop";
 import "./admin.css";
-import { ThemeToggle } from "../../components/theme-toggle";
+import { MaintenanceToggle } from "../../components/maintenance-toggle";
 import { statusOf } from "../../lib/schedule";
 
 const time = (n: number) => [Math.floor(n / 60), n % 60].map(v => String(v).padStart(2, "0")).join(":");
@@ -97,7 +97,7 @@ export default function Admin() {
       name: form.get("name"), phone: form.get("phone"), services: form.getAll("services") });
   }
 
-  return <main className="stk-admin">
+  return <main className="stk-admin" data-xmas-no-snow>
     <header><div><p>STK BARBERSHOP</p><h1>Programări</h1></div>
       {rows && <button disabled={busy} onClick={() => act("logout")}>Ieși din cont</button>}</header>
     {notice && <aside className="agenda-toast" role="status">{notice}</aside>}
@@ -111,7 +111,7 @@ export default function Admin() {
       <label>Parolă admin<input name="password" type="password" autoComplete="current-password" required /></label>
       <button disabled={busy}>Intră</button>
     </form> : <>
-      <ThemeToggle />
+      <MaintenanceToggle />
       <div className="agenda-filters" aria-label="Filtrează programările">
         {([["upcoming","Urmează"],["finished","Finalizate"]] as const).map(([key,label]) =>
           <button key={key} aria-pressed={filter===key} onClick={()=>{setFilter(key);setEdit(null);setRemove(null)}}>{label}</button>)}
@@ -143,3 +143,4 @@ export default function Admin() {
     </>}
   </main>;
 }
+
