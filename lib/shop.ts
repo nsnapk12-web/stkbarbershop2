@@ -41,7 +41,7 @@ export const CONTACT = {
   // TODO: replace with real address before launch
   address: "[ADRESA REALĂ]",
   phone: "0770 481 246",
-  instagram: "https://instagram.com/stkbarbershop",
+  instagram: "https://www.instagram.com/stk.barbershop/",
   facebook: "https://facebook.com/stkbarbershop",
   tiktok: "https://tiktok.com/@stkbarbershop",
   whatsapp: "https://wa.me/40770481246",
