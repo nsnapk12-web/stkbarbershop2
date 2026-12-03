@@ -1,5 +1,5 @@
 import { openingHours } from './holiday';
-import { MAX_DAYS_AHEAD, MIN_LEAD_MINUTES, TIMEZONE, type Service } from "./shop";
+import { LATE_SLOT_MIN_LEAD_MINUTES, MAX_DAYS_AHEAD, MIN_LEAD_MINUTES, SLOT_STEP_MINUTES, TIMEZONE, type Service } from "./shop";
 
 const clock = new Intl.DateTimeFormat("sv-SE", {
   timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit",
@@ -22,10 +22,12 @@ export function schedule(date: string, services: Service[], rows: Interval[], no
       date < today.date || stamp > Date.parse(today.date) + MAX_DAYS_AHEAD * 86400000) return { slots, occupied, recommended: [] };
   const duration = services.reduce((sum,s) => sum + s.minutes, 0);
   const hair = hasCut(services);
-  const step = hair ? (services.length === 1 && services[0].category === "tunsori" ? 45 : 60) : 15;
+  const step = hair ? SLOT_STEP_MINUTES : 15;
   const earliest = salonTime(now + MIN_LEAD_MINUTES * 60000);
+  const lateEarliest = salonTime(now + LATE_SLOT_MIN_LEAD_MINUTES * 60000);
   for (let t = hours[0]*60; t < 1440 && t + duration <= hours[1]*60; t += step) {
-    if (date < earliest.date || (date === earliest.date && t < earliest.minute)) continue;
+    const cutoff = t >= 22 * 60 ? lateEarliest : earliest;
+    if (date < cutoff.date || (date === cutoff.date && t < cutoff.minute)) continue;
     if (rows.some(row => t < row.end && t + duration > row.start)) occupied.push(t);
     else slots.push(t);
   }
