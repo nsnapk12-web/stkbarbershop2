@@ -77,7 +77,7 @@ export function BarberPole() {
       render = seconds => {
         tilt += (pointerX - tilt) * .09;
         studio.aspect = canvas!.clientWidth / Math.max(1, canvas!.clientHeight);
-        studio.turn = seconds * .25;
+        studio.turn = seconds * .32;
         studio.light = Math.sin(seconds * .35) * .09 + tilt * .24;
         studio.pitch = .19 + Math.sin(seconds * .36) * .055 + tilt * .07;
         pole.set({ studio });
@@ -116,4 +116,3 @@ export function BarberPole() {
     <canvas ref={canvasRef} aria-hidden="true" />
   </div>;
 }
-
