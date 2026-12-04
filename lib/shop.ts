@@ -31,8 +31,7 @@ export function packageSavings(service: Service) {
 export const TIMEZONE = "Europe/Bucharest";
 export const SLOT_STEP_MINUTES = 60;
 export const MAX_DAYS_AHEAD = 60;
-export const MIN_LEAD_MINUTES = 60;
-export const LATE_SLOT_MIN_LEAD_MINUTES = 15;
+export const MIN_LEAD_MINUTES = 180;
 export const HOURS: Record<number, readonly [number, number] | null> = { 1: [10,24], 2: [10,24], 3: [10,24], 4: [10,24], 5: [10,24], 6: [10,24], 0: null };
 export const WEEKDAYS = ["Duminică", "Luni", "Marți", "Miercuri", "Joi", "Vineri", "Sâmbătă"];
 export const hourLabel = (hour: number) => `${String(hour % 24).padStart(2, "0")}:00`;

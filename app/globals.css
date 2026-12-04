@@ -525,3 +525,5 @@ dialog[open]:has(.booking.is-success) { max-height:100dvh; box-sizing:border-box
 .booking-location strong,.ticket-location a{font-size:.9rem;font-weight:500;color:#dbe5ff;text-decoration:underline;text-underline-offset:3px}
 .ticket-confirmation .ticket-location{margin-top:12px}
 @media(max-width:700px){.location-link{font-size:.85rem;padding:12px 15px}}
+
+.time-picker .pricing-note{margin:-4px 0 12px;color:#aab4c8;font-size:.8rem;line-height:1.5}

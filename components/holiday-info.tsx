@@ -25,7 +25,7 @@ export function HolidayInfo() {
             <td key={start}>{bookingPrice([service], '2026-12-23', start)} <small>lei</small></td>)}</tr>;
         })}</tbody>
       </table>
-      <p><b>27 decembrie</b> · Tarife obișnuite până la 23:00, apoi se aplică tarifele de noapte.</p>
+      <p><b>27 decembrie</b> · Tarife obișnuite la serviciile individuale până la 23:00. Pachetul The Boss este 120 lei; de la 23:00 se aplică tarifele de noapte.</p>
       <dl>
         <div><dt>Program</dt><dd>09:00–01:00 · Pe 24 și 30 decembrie, până la 00:00. Ultimele programări încep înainte de miezul nopții.</dd></div>
         <div><dt>Închis</dt><dd>25–26 decembrie și 31 decembrie – 5 ianuarie inclusiv.</dd></div>
